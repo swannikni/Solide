@@ -406,7 +406,7 @@ export function FicheClient({
         if (error) return informer("Modification impossible, réessaie.");
         setRepas((prev) => prev.filter((r) => r.id !== existant.id));
       } else if (existant) {
-        const { error } = await supabase.from("application_cuisine_extras").update({ quantite: q2 }).eq("id", existant.id);
+        const { error } = await supabase.from(existant.appli ? "application_commandes" : "application_cuisine_extras").update({ quantite: q2 }).eq("id", existant.id);
         if (error) return informer("Modification impossible, réessaie.");
         setRepas((prev) => prev.map((r) => (r.id === existant.id ? { ...r, quantite: q2 } : r)));
       } else if (q2 > 0 && compte && !p) {
@@ -769,16 +769,29 @@ export function FicheClient({
                             </button>
                           </div>
                         );
+                      // Vendredi : une 2e boîte pour le samedi (×2), d'un toucher.
+                      const samedi = d === jours[4] && !!r;
                       return (
-                        <button
-                          key={d}
-                          onClick={() => changerRepas(d, s, r ? 0 : 1)}
-                          disabled={enCours}
-                          className={`h-10 rounded-lg text-[11px] font-bold transition ${r ? "bg-c2b-green text-c2b-cream" : "bg-c2b-cream text-c2b-muted"}`}
-                          aria-pressed={!!r}
-                        >
-                          {r ? "✓" : "—"}
-                        </button>
+                        <div key={d} className="flex flex-col gap-0.5">
+                          <button
+                            onClick={() => changerRepas(d, s, r ? 0 : 1)}
+                            disabled={enCours}
+                            className={`h-10 rounded-lg text-[11px] font-bold transition ${r ? "bg-c2b-green text-c2b-cream" : "bg-c2b-cream text-c2b-muted"}`}
+                            aria-pressed={!!r}
+                          >
+                            {r ? (r.quantite > 1 ? `✓ ×${r.quantite}` : "✓") : "—"}
+                          </button>
+                          {samedi && (
+                            <button
+                              onClick={() => changerRepas(d, s, r.quantite > 1 ? 1 : 2)}
+                              disabled={enCours}
+                              className={`rounded-md py-0.5 text-[9.5px] font-bold ${r.quantite > 1 ? "bg-c2b-gold text-c2b-green" : "border border-c2b-green/20 text-c2b-green"}`}
+                              aria-pressed={r.quantite > 1}
+                            >
+                              {r.quantite > 1 ? "+ samedi ✓" : "+ samedi"}
+                            </button>
+                          )}
+                        </div>
                       );
                     })}
                   </div>
@@ -803,6 +816,11 @@ export function FicheClient({
                     </p>
                   )}
                 </div>
+              )}
+              {!p?.partenaire && repasSemaine.some((r) => r.quantite > 1) && (
+                <p className="text-[11px] font-semibold text-c2b-green">
+                  🗓️ Samedi : {repasSemaine.reduce((t, r) => t + Math.max(0, r.quantite - 1), 0)} boîte(s) en plus le vendredi, comptées en cuisine, sur les étiquettes et dans Paiements.
+                </p>
               )}
               {repasSemaine.length > 0 && (
                 <button onClick={retirerSemaine} className="w-full rounded-full border border-red-600/30 py-2 text-xs font-bold text-red-700">
