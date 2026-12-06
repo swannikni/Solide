@@ -1098,7 +1098,7 @@ export function CuisineClient({
     if (!fc || !jeton) return;
     const lien = `${window.location.origin}/ma-semaine/${jeton}`;
     const prenom = nom.trim().split(/\s+/)[0];
-    const texteLien = `Bonjour ${prenom} 👋 Voici ton espace Chef2Box : tu y commandes tes repas (midi, soir) avec le menu et le prix, tu modifies jusqu'à la veille 20 h et tu suis tes paiements. Garde ce lien : ${lien}`;
+    const texteLien = `Bonjour ${prenom} 👋 Voici ton espace Chef2Box : tu y commandes tes repas (midi, soir) avec le menu et le prix, tu modifies jusqu'à la veille 22 h et tu suis tes paiements. Garde ce lien : ${lien}`;
     const numero = numeroWa(telephone ?? fc.telephone);
     window.open(numero ? `https://wa.me/${numero}?text=${encodeURIComponent(texteLien)}` : `https://wa.me/?text=${encodeURIComponent(texteLien)}`, "_blank");
   }
@@ -1166,7 +1166,7 @@ export function CuisineClient({
   }
 
   // L'admin change les jours d'une semaine à valider, sans limite d'heure
-  // (ex. un client qui voulait demain mais après 20 h). Prix recalculé.
+  // (ex. un client qui voulait demain mais après 22 h). Prix recalculé.
   async function modifierDemande(d: DemandeSemaine, date: string, service: Service) {
     const present = d.repas.some((r) => r.date === date && r.service === service);
     const repas = present ? d.repas.filter((r) => !(r.date === date && r.service === service)) : [...d.repas, { date, service }];
@@ -2213,7 +2213,7 @@ export function CuisineClient({
                     </p>
                     <p className="mt-1 text-c2b-text">{resumeRepas(d.repas)}</p>
                     <div className="mt-2 rounded-lg bg-white p-2">
-                      <p className="mb-1 text-[11px] font-bold text-c2b-muted">Modifier ses jours (même après 20 h)</p>
+                      <p className="mb-1 text-[11px] font-bold text-c2b-muted">Modifier ses jours (même après 22 h)</p>
                       <div className="grid grid-cols-[auto_repeat(5,1fr)] items-center gap-1">
                         <span />
                         {Array.from({ length: 5 }, (_, k) => decalerDate(d.semaine, k)).map((j) => (

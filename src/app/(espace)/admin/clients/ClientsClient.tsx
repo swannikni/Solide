@@ -364,7 +364,7 @@ export function ClientsClient({
   }
   const messageRelance = (fc: FicheResume) => {
     const jour = new Date(`${relance!.lundi}T12:00:00Z`).toLocaleDateString("fr-FR", { day: "numeric", month: "long", timeZone: "UTC" });
-    return `Bonjour ${fc.nom.trim().split(/\s+/)[0]} 👋 La semaine du ${jour} est ouverte chez Chef2Box ! Choisis tes repas (midi, soir) ici, avec le menu et le prix : ${window.location.origin}/ma-semaine/${fc.jeton} (modifiable jusqu'à la veille 20 h)`;
+    return `Bonjour ${fc.nom.trim().split(/\s+/)[0]} 👋 La semaine du ${jour} est ouverte chez Chef2Box ! Choisis tes repas (midi, soir) ici, avec le menu et le prix : ${window.location.origin}/ma-semaine/${fc.jeton} (modifiable jusqu'à la veille 22 h)`;
   };
 
   // Le menu du lien s'ouvre ; le lien est créé tout de suite s'il n'existe
@@ -482,7 +482,7 @@ export function ClientsClient({
     const lien = lienDe(fc);
     if (!lien) return;
     const prenom = fc.nom.trim().split(/\s+/)[0];
-    const message = `Bonjour ${prenom} 👋 Voici ton espace Chef2Box : tu y commandes tes repas (midi, soir) avec le menu et le prix, tu modifies jusqu'à la veille 20 h et tu suis tes paiements. Garde ce lien : ${lien}`;
+    const message = `Bonjour ${prenom} 👋 Voici ton espace Chef2Box : tu y commandes tes repas (midi, soir) avec le menu et le prix, tu modifies jusqu'à la veille 22 h et tu suis tes paiements. Garde ce lien : ${lien}`;
     const numero = numeroWhatsApp(fc.telephone);
     window.open(numero.length >= 9 ? `https://wa.me/${numero}?text=${encodeURIComponent(message)}` : `https://wa.me/?text=${encodeURIComponent(message)}`, "_blank");
   }

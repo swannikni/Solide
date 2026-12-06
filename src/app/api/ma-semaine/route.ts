@@ -9,7 +9,7 @@ import { dateDuJour, decalerDate, estDateValide } from "@/lib/dates";
 // Route publique, le jeton fait office d'accès. Trois actions :
 // - commander : les repas d'une semaine. Client déjà venu → directement au
 //   planning de la cuisine ; nouveau client → « Semaines à valider ».
-// - annuler : un repas, jusqu'à la veille 20 h.
+// - annuler : un repas, jusqu'à la veille 22 h.
 // - fiche : allergies, refus, consigne, quartier, adresse, position.
 
 export const dynamic = "force-dynamic";
@@ -155,7 +155,7 @@ export async function POST(request: Request) {
   if (action === "annuler") {
     const date = typeof d.date === "string" && estDateValide(d.date) ? d.date : null;
     const service = d.service === "dejeuner" || d.service === "diner" ? (d.service as Service) : null;
-    if (!date || !service || !encoreModifiable(date)) return repondre({ erreur: "Ce repas ne peut plus être annulé (après la veille 20 h)." }, 400);
+    if (!date || !service || !encoreModifiable(date)) return repondre({ erreur: "Ce repas ne peut plus être annulé (après la veille 22 h)." }, 400);
     const { data: supprimes, error } = await admin
       .from("application_cuisine_extras")
       .delete()
@@ -221,7 +221,7 @@ export async function POST(request: Request) {
 
   if (!connu) {
     // Nouveau client : sa première commande attend la validation de l'admin.
-    // Les jours fermés (après la veille 20 h) que l'admin a ajoutés restent :
+    // Les jours fermés (après la veille 22 h) que l'admin a ajoutés restent :
     // seul l'admin peut les changer.
     const { data: enAttente } = await admin
       .from("application_demandes_semaine")
@@ -232,7 +232,7 @@ export async function POST(request: Request) {
       .maybeSingle<{ id: string; repas: RepasChoisi[] }>();
     const figes = (enAttente?.repas ?? []).filter((r) => !encoreModifiable(r.date));
     const tous = [...figes, ...repas.filter((r) => !figes.some((f) => f.date === r.date && f.service === r.service))];
-    if (tous.length === 0) return repondre({ erreur: "Choisissez au moins un repas (jusqu'à la veille 20 h)." }, 400);
+    if (tous.length === 0) return repondre({ erreur: "Choisissez au moins un repas (jusqu'à la veille 22 h)." }, 400);
     const prix = prixDemande(tous, zone, tarifs, { remise: fiche.remise ?? 0, livraisonOfferte: !!fiche.livraison_offerte });
     const ligne = {
       personne_id: fiche.id,

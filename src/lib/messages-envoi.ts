@@ -30,7 +30,7 @@ Comment commander :
 
 🔒 C'est ta page à toi : pas de compte à créer, rien à payer en ligne (paiement à la livraison ou par virement), aucun engagement tant que tu ne valides pas une commande.
 
-Tu peux modifier jusqu'à la veille 20 h. Une question ? Réponds simplement à ce message 🙂`,
+Tu peux modifier jusqu'à la veille 22 h. Une question ? Réponds simplement à ce message 🙂`,
   client2: `Bonjour {prenom} 👋
 
 Le menu de la semaine du {semaine} est en ligne 🍽️ Tu le retrouves directement sur ton lien perso, avec les plats du midi et du soir.
@@ -38,7 +38,7 @@ Le menu de la semaine du {semaine} est en ligne 🍽️ Tu le retrouves directem
 Pour commander, c'est toujours au même endroit :
 👉 {lien}
 
-Coche tes repas, valide, et c'est réglé. Tu peux modifier jusqu'à la veille 20 h. Bonne semaine ! 💪`,
+Coche tes repas, valide, et c'est réglé. Tu peux modifier jusqu'à la veille 22 h. Bonne semaine ! 💪`,
   prospect1: `Bonjour {prenom} 👋
 
 Ici l'équipe Chef2Box : tu as fait ton bilan nutrition sur chef2box.com, merci !
@@ -109,5 +109,7 @@ export function composerMessage(
     .replaceAll("{prenom}", v.prenom)
     .replaceAll("{semaine}", v.semaine)
     .replaceAll("{menu}", v.menu || "(menu bientôt en ligne)")
-    .replaceAll("{lien}", v.lien);
+    .replaceAll("{lien}", v.lien)
+    // Heure limite passée à 22 h : corrige aussi les messages modifiés avant.
+    .replaceAll("veille 20 h", "veille 22 h");
 }

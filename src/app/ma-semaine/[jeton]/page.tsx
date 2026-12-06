@@ -31,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 // « Mon espace Chef2Box » : le lien personnel envoyé sur WhatsApp. Le client
-// commande ses repas (jusqu'à la veille 20 h), voit ce qui est prévu, ce
+// commande ses repas (jusqu'à la veille 22 h), voit ce qui est prévu, ce
 // qu'il doit, sa fiche et son historique. Lu avec la clé serveur, d'après
 // le jeton du lien (pas de compte ni de mot de passe).
 export default async function MonEspacePage({ params }: { params: Promise<{ jeton: string }> }) {

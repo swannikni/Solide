@@ -161,7 +161,7 @@ export function MonEspaceClient({
     setMessage({
       texte: d.aValider
         ? "Commande envoyée ✓ Chef2Box confirme votre première commande sur WhatsApp."
-        : "Commande enregistrée ✓ C'est en cuisine. Modifiable jusqu'à la veille 20 h.",
+        : "Commande enregistrée ✓ C'est en cuisine. Modifiable jusqu'à la veille 22 h.",
       ok: true,
     });
     router.refresh();
@@ -293,7 +293,7 @@ export function MonEspaceClient({
         <h1 className="titre text-[30px] leading-tight">
           Bonjour <em>{prenom}</em> 👋
         </h1>
-        <p className="text-sm text-c2b-muted">Votre espace Chef2Box : commandez, modifiez jusqu&apos;à la veille 20 h, suivez vos paiements.</p>
+        <p className="text-sm text-c2b-muted">Votre espace Chef2Box : commandez, modifiez jusqu&apos;à la veille 22 h, suivez vos paiements.</p>
       </header>
 
       <nav className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1">
@@ -409,7 +409,7 @@ export function MonEspaceClient({
                 <p className={`mt-0.5 text-sm ${semaine.enAttente ? "text-c2b-green/80" : "text-white/90"}`}>
                   {semaine.enAttente
                     ? "Chef2Box la confirme sur WhatsApp."
-                    : "C'est en cuisine. Modifiable jusqu'à la veille 20 h de chaque repas."}
+                    : "C'est en cuisine. Modifiable jusqu'à la veille 22 h de chaque repas."}
                 </p>
               </section>
             )}
@@ -439,7 +439,7 @@ export function MonEspaceClient({
                 <li>Choisissez la semaine.</li>
                 <li>Touchez ☀️ Midi et/ou 🌙 Soir pour chaque jour où vous voulez un repas.</li>
                 <li>Vérifiez votre quartier de livraison : le prix s&apos;affiche en bas.</li>
-                <li>Touchez « Valider ma commande ». Modifiable jusqu&apos;à la veille 20 h.</li>
+                <li>Touchez « Valider ma commande ». Modifiable jusqu&apos;à la veille 22 h.</li>
               </ol>
             </section>
             {semaine.enAttente && (
@@ -478,7 +478,7 @@ export function MonEspaceClient({
                 <li key={j.date} className={`carte p-3 ${j.modifiable ? "" : "opacity-60"}`}>
                   <p className="flex items-baseline justify-between text-sm font-bold text-c2b-green first-letter:uppercase">
                     {jourLong(j.date)}
-                    {!j.modifiable && <span className="text-[11px] font-semibold text-c2b-muted">Fermé (veille 20 h)</span>}
+                    {!j.modifiable && <span className="text-[11px] font-semibold text-c2b-muted">Fermé (veille 22 h)</span>}
                   </p>
                   <div className="mt-2 grid grid-cols-2 gap-2">
                     {SERVICES.map((s) => {

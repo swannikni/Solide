@@ -95,7 +95,7 @@ export function prixDemande(repas: RepasChoisi[], zone: Zone | null, tarifs: Tar
   };
 }
 
-// Un repas se commande jusqu'à la veille 20 h (heure du Maroc), du lundi au vendredi.
+// Un repas se commande jusqu'à la veille 22 h (heure du Maroc), du lundi au vendredi.
 export function encoreModifiable(date: string, maintenant = new Date()) {
   const j = new Date(`${date}T12:00:00Z`).getUTCDay();
   if (j === 0 || j === 6) return false;
@@ -104,7 +104,7 @@ export function encoreModifiable(date: string, maintenant = new Date()) {
   if (aujourdhui < veille) return true;
   if (aujourdhui > veille) return false;
   const heure = Number(new Intl.DateTimeFormat("en-GB", { timeZone: FUSEAU, hour: "numeric", hour12: false }).format(maintenant));
-  return heure < 20;
+  return heure < 22;
 }
 
 // Premier jour affiché dans « À venir » : aujourd'hui, mais la semaine
