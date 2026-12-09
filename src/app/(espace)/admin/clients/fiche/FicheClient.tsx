@@ -10,6 +10,7 @@ import { decalerDate } from "@/lib/dates";
 import type { Tarifs } from "@/lib/paiements";
 import type { Client, Palier, Questionnaire, SuiviProspect } from "@/lib/types";
 import { numeroValide } from "@/lib/telephone";
+import { DEBUT_COLLATIONS, prixCollation, type Collation } from "@/lib/collations";
 import { LIBELLES, MESSAGES_PROSPECT, composerMessage, lire, lireModeles, type Public } from "@/lib/messages-envoi";
 
 export interface FichePersonne {
@@ -104,6 +105,8 @@ export function FicheClient({
   lundiDefaut,
   aujourdhui,
   envoi,
+  collations: collationsInitiales = [],
+  catalogue = [],
 }: {
   nom: string;
   personne: FichePersonne | null;
@@ -120,6 +123,8 @@ export function FicheClient({
   lundiDefaut: string;
   aujourdhui: string;
   envoi: { semaine: string; menu: string }; // semaine du menu à envoyer et son menu en texte
+  collations?: { id: string; date: string; choix: string; quantite: number }[];
+  catalogue?: Collation[];
 }) {
   const supabase = createClient();
   const router = useRouter();
@@ -386,12 +391,36 @@ export function FicheClient({
   const jours = [0, 1, 2, 3, 4].map((i) => decalerDate(lundi, i));
   const repasSemaine = repas.filter((r) => r.date >= jours[0] && r.date <= jours[4]);
   const repasDe = (date: string, service: "dejeuner" | "diner") => repasSemaine.find((r) => r.date === date && r.service === service);
+  const [collations, setCollations] = useState(collationsInitiales);
+  const collationsSemaine = collations.filter((c) => c.date >= jours[0] && c.date <= jours[4]);
   const prix = prixDemande(
     repasSemaine.flatMap((r) => (r.quantite > 0 ? [{ date: r.date, service: r.service }] : [])),
     p?.zone ?? null,
     tarifs,
-    { remise: p?.remise ?? 0, livraisonOfferte: !!p?.livraison_offerte }
+    { remise: p?.remise ?? 0, livraisonOfferte: !!p?.livraison_offerte },
+    collationsSemaine.flatMap((c) => Array.from({ length: c.quantite }, () => ({ date: c.date, collation: c.choix })))
   );
+
+  // Collation d'un jour : ajoutée ou retirée (sans limite d'heure pour l'admin).
+  async function basculerCollation(date: string, choix: string) {
+    if (!p) return informer("Crée d'abord sa fiche avec le bouton « Son lien ».");
+    if (enCours) return;
+    const existante = collations.find((c) => c.date === date && c.choix === choix);
+    setEnCours(true);
+    try {
+      if (existante) {
+        const { error } = await supabase.from("application_collations").delete().eq("id", existante.id);
+        if (error) return informer("Modification impossible, réessaie.");
+        setCollations((prev) => prev.filter((c) => c.id !== existante.id));
+      } else {
+        const { data, error } = await supabase.from("application_collations").insert({ date, nom: p.nom, choix }).select("id").single<{ id: string }>();
+        if (error || !data) return informer("Modification impossible, réessaie.");
+        setCollations((prev) => [...prev, { id: data.id, date, choix, quantite: 1 }]);
+      }
+    } finally {
+      setEnCours(false);
+    }
+  }
 
   async function changerRepas(date: string, service: "dejeuner" | "diner", quantite: number) {
     if (enCours) return;
@@ -797,11 +826,40 @@ export function FicheClient({
                   </div>
                 ))}
               </div>
+              {!p?.partenaire && jours[4] >= DEBUT_COLLATIONS && catalogue.length > 0 && (
+                <div className="space-y-1.5">
+                  <p className="text-xs font-bold text-emerald-800">🥣 Collations (65 DH avec 2 repas · 75 avec 1 · 85 seule)</p>
+                  {catalogue.map((c) => (
+                    <div key={c.id} className="grid grid-cols-[auto_repeat(5,minmax(0,1fr))] items-center gap-1.5 text-center text-xs">
+                      <span className="max-w-[64px] truncate pr-1 text-left text-[11px] font-bold text-emerald-800" title={c.nom}>
+                        {c.nom.split(/\s+/)[0]}
+                      </span>
+                      {jours.map((d) => {
+                        const actif = collationsSemaine.some((x) => x.date === d && x.choix === c.id);
+                        const repasJour = repasSemaine.filter((r) => r.date === d).length;
+                        return (
+                          <button
+                            key={d}
+                            onClick={() => basculerCollation(d, c.id)}
+                            disabled={enCours || d < DEBUT_COLLATIONS}
+                            aria-pressed={actif}
+                            aria-label={`${c.nom} ${d}`}
+                            className={`h-9 rounded-lg text-[10px] font-bold transition disabled:opacity-30 ${actif ? "bg-emerald-600 text-white" : "bg-c2b-cream text-c2b-muted"}`}
+                          >
+                            {actif ? `✓ ${prixCollation(repasJour)}` : "—"}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ))}
+                </div>
+              )}
               {!p?.partenaire && prix.jours > 0 && (
                 <div className="rounded-xl bg-c2b-cream px-3 py-2.5 text-sm">
                   <p className="flex justify-between">
                     <span>
-                      {prix.jours1 + prix.jours2 * 2} repas{prix.remise ? ` · remise ${prix.remise} %` : ""}
+                      {prix.jours1 + prix.jours2 * 2} repas{prix.nbCollations ? ` + ${prix.nbCollations} collation${prix.nbCollations > 1 ? "s" : ""}` : ""}
+                      {prix.remise ? ` · remise ${prix.remise} %` : ""}
                     </span>
                     <span className="font-bold">{dh(prix.prixRepas)}</span>
                   </p>

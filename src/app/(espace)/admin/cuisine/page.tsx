@@ -1,6 +1,7 @@
 import { exigerAdmin } from "@/lib/admin";
 import {
   CuisineClient,
+  type CollationSemaine,
   type ClientCuisine,
   type CommandeSemaine,
   type ExtraSemaine,
@@ -10,6 +11,7 @@ import {
   type PersonneHistorique,
 } from "@/app/(espace)/admin/cuisine/CuisineClient";
 import { dateDuJour, decalerDate, estDateValide } from "@/lib/dates";
+import { lireCatalogue } from "@/lib/collations";
 import { completerTarifs, type Tarifs } from "@/lib/paiements";
 
 export const dynamic = "force-dynamic";
@@ -108,6 +110,16 @@ export default async function CuisinePage({ searchParams }: { searchParams: Prom
       if (!deja.telephone && h.telephone) deja.telephone = h.telephone;
     }
   }
+  // Collations de la semaine et leur catalogue (noms modifiables).
+  const [{ data: collations }, { data: catalogue }] = await Promise.all([
+    supabase
+      .from("application_collations")
+      .select("id, date, nom, choix, quantite")
+      .gte("date", lundi)
+      .lte("date", vendredi)
+      .returns<CollationSemaine[]>(),
+    supabase.from("application_parametres").select("valeur").eq("cle", "collations").maybeSingle<{ valeur: unknown }>(),
+  ]);
   const plats: Record<string, { dejeuner: string; diner: string }> = {};
   for (const s of services ?? []) (plats[s.date] ??= { dejeuner: "", diner: "" })[s.repas_type] = s.plat ?? "";
 
@@ -127,6 +139,8 @@ export default async function CuisinePage({ searchParams }: { searchParams: Prom
         sacsInitiaux={sacs ?? []}
         demandesInitiales={demandes ?? []}
         tarifs={completerTarifs(parametre?.valeur)}
+        collationsInitiales={collations ?? []}
+        catalogueInitial={lireCatalogue(catalogue?.valeur)}
         aAjouter={typeof ajouter === "string" ? ajouter.slice(0, 80) : null}
       />
     </div>

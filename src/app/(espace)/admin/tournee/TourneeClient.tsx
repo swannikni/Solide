@@ -16,6 +16,7 @@ export interface ArretTournee {
   lien: string | null;
   midi: number;
   soir: number;
+  collations?: number; // collations du jour
   frais: number; // prix de la livraison ce jour (0 : offerte / retrait)
   reste: number | null; // reste à payer de la semaine (suggestion)
   montant: number | null; // prix de sa semaine (Paiements, sinon calculé)
@@ -245,7 +246,8 @@ export function TourneeClient({
     groupes.forEach((g, i) => {
       const midi = g.reduce((t, a) => t + a.midi, 0);
       const soir = g.reduce((t, a) => t + a.soir, 0);
-      const repas = [midi && `☀️ ${midi} midi`, soir && `🌙 ${soir} soir`].filter(Boolean).join(" + ");
+      const nbColl = g.reduce((t, a) => t + (a.collations ?? 0), 0);
+      const repas = [midi && `☀️ ${midi} midi`, soir && `🌙 ${soir} soir`, nbColl && `🥣 ${nbColl} collation${nbColl > 1 ? "s" : ""}`].filter(Boolean).join(" + ");
       const precision = [repas, g.length > 1 && "même sac"].filter(Boolean).join(", ");
       l.push(`${i + 1}. *${g.map((a) => a.nom).join(" + ")}*${precision ? ` (${precision})` : ""}`);
       const tels = g.map((a) => telDe(a) ?? `${a.nom} : numéro manquant`);
@@ -446,7 +448,9 @@ export function TourneeClient({
                   <div className="min-w-0 flex-1">
                     <p className="font-bold text-c2b-green">{a.nom}</p>
                     <p className="text-xs text-c2b-muted">
-                      {[a.midi && `☀️ ${a.midi} midi`, a.soir && `🌙 ${a.soir} soir`].filter(Boolean).join(" · ") || "Ajouté à la main"}
+                      {[a.midi && `☀️ ${a.midi} midi`, a.soir && `🌙 ${a.soir} soir`, a.collations && `🥣 ${a.collations} collation${a.collations > 1 ? "s" : ""}`]
+                        .filter(Boolean)
+                        .join(" · ") || "Ajouté à la main"}
                       {telDe(a) && <span className="select-all"> · 📞 {telDe(a)}</span>}
                     </p>
                   </div>
@@ -692,7 +696,7 @@ export function TourneeClient({
         <section className="carte p-4 text-sm">
           <p className="font-bold text-c2b-green">Retrait sur place (hors tournée)</p>
           <p className="text-c2b-muted">
-            {retraits.map((a) => `${a.nom} (${[a.midi && `☀️ ${a.midi}`, a.soir && `🌙 ${a.soir}`].filter(Boolean).join(" ")})`).join(" · ")}
+            {retraits.map((a) => `${a.nom} (${[a.midi && `☀️ ${a.midi}`, a.soir && `🌙 ${a.soir}`, a.collations && `🥣 ${a.collations}`].filter(Boolean).join(" ")})`).join(" · ")}
           </p>
         </section>
       )}

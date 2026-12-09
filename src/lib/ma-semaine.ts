@@ -3,6 +3,7 @@
 
 import { FUSEAU, dateDuJour, decalerDate } from "@/lib/dates";
 import { prixParJour, type Tarifs } from "@/lib/paiements";
+import { prixCollations, type CollationChoisie } from "@/lib/collations";
 
 export type Zone = "retrait" | "z10" | "z15" | "z20" | "devis";
 export type Service = "dejeuner" | "diner";
@@ -67,27 +68,43 @@ export interface Conditions {
 export const REPAS_LIVRAISON_OFFERTE = 10;
 export const livraisonOfferteSemaine = (jours1: number, jours2: number) => jours1 + 2 * jours2 >= REPAS_LIVRAISON_OFFERTE;
 
-export function prixDemande(repas: RepasChoisi[], zone: Zone | null, tarifs: Tarifs, conditions: Conditions = {}) {
+export function prixDemande(
+  repas: RepasChoisi[],
+  zone: Zone | null,
+  tarifs: Tarifs,
+  conditions: Conditions = {},
+  collations: CollationChoisie[] = []
+) {
   const parJour = new Map<string, Set<Service>>();
   for (const r of repas) parJour.set(r.date, (parJour.get(r.date) ?? new Set()).add(r.service));
-  const jours = parJour.size;
+  const joursRepas = parJour.size;
   const jours2 = [...parJour.values()].filter((s) => s.size >= 2).length;
   const deux = jours2 > 0;
-  const brut = prixParJour(jours - jours2, jours2, tarifs);
+  const brutRepas = prixParJour(joursRepas - jours2, jours2, tarifs);
+  // Collations : prix selon les repas du même jour (65 / 75 / 85 DH).
+  const collationsParJour = new Map<string, number>();
+  for (const c of collations) collationsParJour.set(c.date, (collationsParJour.get(c.date) ?? 0) + 1);
+  const brutCollations = prixCollations(new Map([...parJour].map(([d, s]) => [d, s.size])), collationsParJour);
+  const brut = brutRepas + brutCollations;
   const remise = Math.min(100, Math.max(0, conditions.remise ?? 0));
   const prixRepas = Math.round((brut * (100 - remise)) / 100);
-  // Livraison par jour livré selon la zone ; offerte dès 10 repas dans la
-  // semaine (dans la zone de la carte ; au-delà, sur devis).
-  const livraisonGratuite = livraisonOfferteSemaine(jours - jours2, jours2);
+  // Livraison par jour livré (repas ou collation) selon la zone ; offerte dès
+  // 10 repas dans la semaine (les collations ne comptent pas), dans la zone
+  // de la carte ; au-delà, sur devis.
+  const jours = new Set([...parJour.keys(), ...collationsParJour.keys()]).size;
+  const livraisonGratuite = livraisonOfferteSemaine(joursRepas - jours2, jours2);
   const parJourLivraison = conditions.livraisonOfferte ? 0 : livraisonGratuite && zone !== "devis" ? 0 : prixZone(zone);
   const prixLivraison = parJourLivraison == null ? null : parJourLivraison * jours;
   return {
     livraisonGratuite,
     jours,
-    jours1: jours - jours2,
+    jours1: joursRepas - jours2,
     jours2,
     formule: deux ? 2 : 1,
     brut,
+    brutRepas,
+    brutCollations,
+    nbCollations: collations.length,
     remise,
     prixRepas,
     prixLivraison,

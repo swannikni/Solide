@@ -75,6 +75,13 @@ export default async function PaiementsPage({ searchParams }: { searchParams: Pr
         .returns<{ semaine: string; montant: number; recu: number }[]>(),
     ]);
   const tarifs = completerTarifs(parametre?.valeur);
+  // Collations de la semaine (prix selon les repas du même jour).
+  const { data: collations } = await supabase
+    .from("application_collations")
+    .select("nom, date, quantite")
+    .gte("date", periode.debut)
+    .lte("date", periode.fin)
+    .returns<{ nom: string; date: string; quantite: number | null }[]>();
   const offreDe = new Map((offres ?? []).map((o) => [o.cle, { prix: Number(o.prix_semaine), note: o.note }]));
 
   // Repas de la fiche cuisine par personne et par jour (clé : client ou nom).
@@ -83,7 +90,7 @@ export default async function PaiementsPage({ searchParams }: { searchParams: Pr
     const p = repas.get(cle) ?? { nom, clientId, telephone, jours: new Map<string, RepasDuJour>() };
     const q = quantite && quantite > 0 ? quantite : 1;
     const j = p.jours.get(date) ?? { services: 0, boites: 0 };
-    p.jours.set(date, { services: j.services + 1, boites: j.boites + q });
+    p.jours.set(date, { ...j, services: j.services + 1, boites: j.boites + q });
     if (!p.telephone && telephone) p.telephone = telephone;
     repas.set(cle, p);
   };
@@ -93,6 +100,13 @@ export default async function PaiementsPage({ searchParams }: { searchParams: Pr
     if (client) noter(`c:${client.id}`, client.nom, client.id, client.telephone, c.date_livraison, c.quantite);
   }
   for (const e of extras ?? []) noter(`n:${e.nom.trim().toLowerCase()}`, e.nom.trim(), null, e.telephone, e.date, e.quantite);
+  for (const c of collations ?? []) {
+    const cle = `n:${c.nom.trim().toLowerCase()}`;
+    const p = repas.get(cle) ?? { nom: c.nom.trim(), clientId: null, telephone: null, jours: new Map<string, RepasDuJour>() };
+    const j = p.jours.get(c.date) ?? { services: 0, boites: 0 };
+    p.jours.set(c.date, { ...j, collations: (j.collations ?? 0) + (c.quantite && c.quantite > 0 ? c.quantite : 1) });
+    repas.set(cle, p);
+  }
 
   // Livraison : prix par jour livré selon la zone de la fiche client.
   // Conditions du client : livraison offerte, remise en %.

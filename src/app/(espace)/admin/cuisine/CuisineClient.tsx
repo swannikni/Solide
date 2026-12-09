@@ -10,6 +10,7 @@ import { lundiDe, type Tarifs } from "@/lib/paiements";
 import { nouveauJeton, prixDemande, type Zone } from "@/lib/ma-semaine";
 import { boitesDe, genererFichePdf, libellePalier, nomAvecBoites, type LigneFiche, type ServiceFiche } from "@/lib/fiche-cuisine-pdf";
 import type { Palier } from "@/lib/types";
+import { DEBUT_COLLATIONS, type Collation, type CollationChoisie } from "@/lib/collations";
 import { genererEtiquettesPdf, prenomEtiquette, type Macros } from "@/lib/etiquettes-pdf";
 
 type Service = "dejeuner" | "diner";
@@ -87,11 +88,21 @@ export interface FicheClient {
 }
 
 // Semaine envoyée par un client depuis son lien « Ma semaine », à valider.
+// Une collation commandée (table application_collations).
+export interface CollationSemaine {
+  id: string;
+  date: string;
+  nom: string;
+  choix: string; // id du catalogue
+  quantite: number | null;
+}
+
 export interface DemandeSemaine {
   id: string;
   personne_id: string;
   semaine: string;
   repas: { date: string; service: Service }[];
+  collations?: CollationChoisie[] | null;
   allergies: string | null;
   refus: string | null;
   note: string | null;
@@ -213,6 +224,8 @@ export function CuisineClient({
   aAjouter = null,
   demandesInitiales = [],
   tarifs,
+  collationsInitiales = [],
+  catalogueInitial = [],
 }: {
   lundi: string;
   aujourdhui: string;
@@ -227,6 +240,8 @@ export function CuisineClient({
   aAjouter?: string | null; // venant d'un questionnaire : formulaire d'ajout prêt
   demandesInitiales?: DemandeSemaine[]; // semaines envoyées par les clients, à valider
   tarifs: Tarifs; // prix des repas (recalcul d'une semaine à valider)
+  collationsInitiales?: CollationSemaine[];
+  catalogueInitial?: Collation[];
 }) {
   const supabase = createClient();
   // Du lundi au vendredi (pas de livraison le week-end : le repas du samedi
@@ -261,6 +276,17 @@ export function CuisineClient({
   // Jour déroulé (un seul à la fois).
   const [jourOuvert, setJourOuvert] = useState<string | null>(jourChoisi ?? (cetteSemaine(aujourdhui) ? aujourdhui : lundi));
   const [message, setMessage] = useState("");
+  const [collations, setCollations] = useState(collationsInitiales);
+  const [catalogue, setCatalogue] = useState(catalogueInitial);
+  const nomCollation = (id: string) => catalogue.find((c) => c.id === id)?.nom ?? "Collation";
+  // Collations d'un jour : par collation, les noms (×quantité).
+  const collationsDuJour = (date: string) =>
+    catalogue
+      .map((c) => {
+        const lignes = collations.filter((x) => x.date === date && x.choix === c.id).sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+        return { ...c, lignes, total: lignes.reduce((t, l) => t + (l.quantite ?? 1), 0) };
+      })
+      .filter((c) => c.total > 0);
   // Étiquettes : service ouvert (« date|service ») et macros saisies par palier.
   const [etiquettesOuvert, setEtiquettesOuvert] = useState<string | null>(null);
   const [saisieMacros, setSaisieMacros] = useState<Record<string, Record<"proteines" | "glucides" | "lipides" | "kcal", string>>>({});
@@ -952,12 +978,17 @@ export function CuisineClient({
         lignes.push(`_Total ${libellePalier(g.palier).toLowerCase()} : ${boitesDe(g.lignes)}_`);
       }
     }
+    const cols = collationsDuJour(date);
+    if (cols.length) {
+      lignes.push("", `*🥣 Collations : ${cols.reduce((t, c) => t + c.total, 0)}*`);
+      for (const c of cols) lignes.push(`*${c.nom}* (${c.total}) : ${c.lignes.map((l) => ((l.quantite ?? 1) > 1 ? `${l.nom} ×${l.quantite}` : l.nom)).join(", ")}`);
+    }
     return lignes.join("\n");
   }
 
   async function envoyerPdf(date: string) {
     if (!JsPdf) return setMessage("Préparation du PDF, réessayez dans une seconde.");
-    const blob = genererFichePdf(JsPdf, { titreDate: dateLongue(date), services: fiche(date), logo });
+    const blob = genererFichePdf(JsPdf, { titreDate: dateLongue(date), services: fiche(date), logo, collations: collationsDuJour(date) });
     const fichier = new File([blob], `fiche-cuisine-${date}.pdf`, { type: "application/pdf" });
     // Téléphone : menu de partage (WhatsApp, mail…). Sinon : téléchargement.
     if (navigator.canShare?.({ files: [fichier] })) {
@@ -1103,11 +1134,11 @@ export function CuisineClient({
     window.open(numero ? `https://wa.me/${numero}?text=${encodeURIComponent(texteLien)}` : `https://wa.me/?text=${encodeURIComponent(texteLien)}`, "_blank");
   }
 
-  const resumeRepas = (repas: { date: string; service: Service }[]) =>
-    [...repas]
-      .sort((a, b) => (a.date + a.service).localeCompare(b.date + b.service))
-      .map((r) => `${jourCourt(r.date)} ${r.service === "dejeuner" ? "midi" : "soir"}`)
-      .join(", ");
+  const resumeRepas = (repas: { date: string; service: Service }[], colls: CollationChoisie[] = []) =>
+    [
+      ...[...repas].sort((a, b) => (a.date + a.service).localeCompare(b.date + b.service)).map((r) => `${jourCourt(r.date)} ${r.service === "dejeuner" ? "midi" : "soir"}`),
+      ...[...colls].sort((a, b) => a.date.localeCompare(b.date)).map((c) => `${jourCourt(c.date)} 🥣 ${nomCollation(c.collation)}`),
+    ].join(", ");
 
   // Valide une semaine envoyée : fiche mise à jour, repas ajoutés au planning.
   async function validerDemande(d: DemandeSemaine) {
@@ -1151,18 +1182,27 @@ export function CuisineClient({
           }))
         )
       : { error: null };
+    // Collations demandées : au planning des collations.
+    const { error: e4 } = (d.collations ?? []).length
+      ? await supabase
+          .from("application_collations")
+          .upsert(
+            (d.collations ?? []).map((c) => ({ date: c.date, nom, choix: c.collation })),
+            { onConflict: "date,cle,choix", ignoreDuplicates: true }
+          )
+      : { error: null };
     const { error: e3 } = await supabase
       .from("application_demandes_semaine")
       .update({ statut: "validee", traitee_le: new Date().toISOString() })
       .eq("id", d.id);
     fin(d.id);
-    if (e1 || e2 || e3) return setMessage("Validation incomplète, réessayez.");
+    if (e1 || e2 || e3 || e4) return setMessage("Validation incomplète, réessayez.");
     // Première commande validée : son questionnaire passe en « client ».
     const derniers9 = (fiches.get(cleNom(nom ?? ""))?.telephone ?? d.personne?.telephone ?? "").replace(/[^\d]/g, "").slice(-9);
     if (derniers9.length === 9)
       await supabase.from("application_questionnaires").update({ suivi: "client" }).ilike("telephone", `%${derniers9}%`);
     // On rouvre la semaine concernée pour voir la personne au planning.
-    window.location.href = `/admin/cuisine?date=${d.repas.map((r) => r.date).sort()[0]}`;
+    window.location.href = `/admin/cuisine?date=${[...d.repas.map((r) => r.date), ...(d.collations ?? []).map((c) => c.date)].sort()[0] ?? d.semaine}`;
   }
 
   // L'admin change les jours d'une semaine à valider, sans limite d'heure
@@ -1172,7 +1212,7 @@ export function CuisineClient({
     const repas = present ? d.repas.filter((r) => !(r.date === date && r.service === service)) : [...d.repas, { date, service }];
     repas.sort((a, b) => (a.date + a.service).localeCompare(b.date + b.service));
     const fc = d.personne ? fiches.get(cleNom(d.personne.nom)) : undefined;
-    const prix = prixDemande(repas, d.zone, tarifs, { remise: fc?.remise ?? 0, livraisonOfferte: !!fc?.livraison_offerte });
+    const prix = prixDemande(repas, d.zone, tarifs, { remise: fc?.remise ?? 0, livraisonOfferte: !!fc?.livraison_offerte }, d.collations ?? []);
     const maj = { repas, prix_repas: prix.prixRepas, prix_livraison: prix.prixLivraison, total: prix.total };
     debut(d.id);
     const { error } = await supabase.from("application_demandes_semaine").update(maj).eq("id", d.id);
@@ -1202,6 +1242,30 @@ export function CuisineClient({
       lignes.push("");
     }
     return lignes.join("\n").trim();
+  }
+
+  // Nom d'une collation (catalogue partagé) : change partout, comme un plat.
+  async function renommerCollation(id: string, valeur: string) {
+    const nom = valeur.trim().slice(0, 80);
+    if (!nom || nom === catalogue.find((c) => c.id === id)?.nom) return;
+    const nouveau = catalogue.map((c) => (c.id === id ? { ...c, nom } : c));
+    const { error } = await supabase.from("application_parametres").upsert({ cle: "collations", valeur: nouveau }, { onConflict: "cle" });
+    if (error) return setMessage("Nom de collation non enregistré, réessayez.");
+    setCatalogue(nouveau);
+    setMessage("Collation renommée ✓");
+  }
+  async function ajouterCollation() {
+    const id = `c${Math.max(0, ...catalogue.map((c) => Number(c.id.slice(1)) || 0)) + 1}`;
+    const nouveau = [...catalogue, { id, nom: "Nouvelle collation" }];
+    const { error } = await supabase.from("application_parametres").upsert({ cle: "collations", valeur: nouveau }, { onConflict: "cle" });
+    if (!error) setCatalogue(nouveau);
+  }
+  async function retirerCollation(id: string) {
+    if (!window.confirm(`Retirer « ${nomCollation(id)} » du menu ? Les collations déjà commandées restent.`)) return;
+    const nouveau = catalogue.filter((c) => c.id !== id);
+    if (!nouveau.length) return setMessage("Gardez au moins une collation.");
+    const { error } = await supabase.from("application_parametres").upsert({ cle: "collations", valeur: nouveau }, { onConflict: "cle" });
+    if (!error) setCatalogue(nouveau);
   }
 
   async function enregistrerPlat(date: string, service: Service, valeur: string) {
@@ -1849,6 +1913,38 @@ export function CuisineClient({
             />
           ))}
         </div>
+        {date >= DEBUT_COLLATIONS && (
+          <div className="rounded-xl bg-emerald-50 p-2.5">
+            <p className="mb-1.5 text-xs font-bold text-emerald-800">🥣 Collations (les mêmes chaque jour · touchez un nom pour le changer)</p>
+            <div className="grid grid-cols-2 gap-2">
+              {catalogue.map((c) => (
+                <div key={c.id} className="relative">
+                  <input
+                    key={`${c.id}-${c.nom}`}
+                    defaultValue={c.nom}
+                    onBlur={(e) => renommerCollation(c.id, e.target.value)}
+                    maxLength={80}
+                    aria-label="Nom de la collation"
+                    className="champ py-2 pr-7 text-sm"
+                  />
+                  {catalogue.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => retirerCollation(c.id)}
+                      className="absolute right-1.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-c2b-muted"
+                      aria-label={`Retirer ${c.nom}`}
+                    >
+                      <X size={13} />
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+            <button type="button" onClick={ajouterCollation} className="mt-1.5 text-xs font-bold text-emerald-800 underline">
+              + Ajouter une collation
+            </button>
+          </div>
+        )}
 
         {/* Clients : midi et soir de ce jour, d'un toucher. */}
         <div>
@@ -2140,6 +2236,44 @@ export function CuisineClient({
               )}
             </div>
           ))}
+          {collationsDuJour(date).length > 0 && (
+            <div>
+              <h3 className="flex items-baseline justify-between gap-2 rounded-lg bg-emerald-700 px-3 py-2 text-white">
+                <span className="font-bold">🥣 Collations</span>
+                <span className="text-lg font-bold whitespace-nowrap">{collationsDuJour(date).reduce((t, c) => t + c.total, 0)}</span>
+              </h3>
+              {collationsDuJour(date).map((c) => (
+                <div key={c.id} className="mt-2">
+                  <p className="flex justify-between border-b border-emerald-700/20 pb-1 text-sm font-bold text-emerald-800">
+                    <span>{c.nom}</span>
+                    <span>{c.total}</span>
+                  </p>
+                  <ul className="mt-1 space-y-0.5">
+                    {c.lignes.map((l) => (
+                      <li key={l.id} className="flex items-center gap-2 text-sm">
+                        <span className="min-w-0 flex-1 font-bold text-c2b-green">
+                          {l.nom}
+                          {(l.quantite ?? 1) > 1 && <span className="ml-1 rounded-full bg-red-600 px-1.5 text-xs font-extrabold text-white">×{l.quantite}</span>}
+                        </span>
+                        <button
+                          onClick={async () => {
+                            if (!window.confirm(`Retirer la collation de ${l.nom} (${dateLongue(date)}) ?`)) return;
+                            const { error } = await supabase.from("application_collations").delete().eq("id", l.id);
+                            if (error) return setMessage("Suppression impossible, réessayez.");
+                            setCollations((prev) => prev.filter((x) => x.id !== l.id));
+                          }}
+                          className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full border border-red-200 text-red-600"
+                          aria-label={`Retirer la collation de ${l.nom}`}
+                        >
+                          <X size={14} />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          )}
           {total > 0 && (
             <div className="grid grid-cols-3 gap-2 pt-1">
               <button onClick={() => envoyerPdf(date)} className="btn-primary px-3 py-2.5 text-sm">
@@ -2204,14 +2338,14 @@ export function CuisineClient({
             <ul className="space-y-2 border-t border-c2b-green/10 p-3">
               {demandes.map((d) => {
                 const numero = numeroWa(d.personne?.telephone);
-                const confirmation = `C'est validé ✅ ${d.personne?.nom.split(/\s+/)[0] ?? ""}, ta semaine Chef2Box du ${dateCourte(d.semaine, { day: "numeric", month: "short" })} : ${resumeRepas(d.repas)}. Total : ${d.total != null ? `${d.total} DH` : `${d.prix_repas} DH + livraison sur devis`}. À très vite !`;
+                const confirmation = `C'est validé ✅ ${d.personne?.nom.split(/\s+/)[0] ?? ""}, ta semaine Chef2Box du ${dateCourte(d.semaine, { day: "numeric", month: "short" })} : ${resumeRepas(d.repas, d.collations ?? [])}. Total : ${d.total != null ? `${d.total} DH` : `${d.prix_repas} DH + livraison sur devis`}. À très vite !`;
                 return (
                   <li key={d.id} className="rounded-xl bg-c2b-cream p-3 text-sm">
                     <p className="font-bold text-c2b-green">
                       {d.personne?.nom ?? "Client"}{" "}
                       <span className="text-xs font-semibold text-c2b-muted">· sem. du {dateCourte(d.semaine, { day: "numeric", month: "short" })}</span>
                     </p>
-                    <p className="mt-1 text-c2b-text">{resumeRepas(d.repas)}</p>
+                    <p className="mt-1 text-c2b-text">{resumeRepas(d.repas, d.collations ?? [])}</p>
                     <div className="mt-2 rounded-lg bg-white p-2">
                       <p className="mb-1 text-[11px] font-bold text-c2b-muted">Modifier ses jours (même après 22 h)</p>
                       <div className="grid grid-cols-[auto_repeat(5,1fr)] items-center gap-1">

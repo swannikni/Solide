@@ -176,6 +176,7 @@ export async function DELETE(request: Request) {
     }
     const resultats = await Promise.all([
       admin.from("application_cuisine_extras").delete().ilike("nom", motif),
+      admin.from("application_collations").delete().eq("cle", nom.toLowerCase()),
       admin.from("application_paiements").delete().eq("cle", `n:${nom.toLowerCase()}`),
       admin.from("application_cuisine_sacs").delete().eq("cle", `m:${nom.toLowerCase()}`),
     ]);

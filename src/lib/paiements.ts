@@ -3,6 +3,9 @@
 // par jour (midi et soir). Les boîtes en plus (×2, par exemple le vendredi
 // en double pour le samedi) s'ajoutent au prix d'un repas de la formule.
 // Une semaine compte dans le mois de son lundi.
+// Collations : prix selon les repas du même jour (voir collations.ts), avec
+// la remise du client ; un jour avec seulement une collation est livré.
+import { prixCollation } from "@/lib/collations";
 
 export interface Tarifs {
   un_repas: number; // DH par semaine
@@ -24,6 +27,8 @@ export interface SemaineRepas {
   supplement: number; // boîtes en plus d'une par repas (×2…)
   livraison?: number; // frais de livraison de la semaine (zone × jours livrés)
   remise?: number; // remise du client en % (sur les repas)
+  collations?: number; // prix des collations de la semaine (DH, avant remise)
+  nbCollations?: number;
 }
 
 const jour = (d: string) => new Date(`${d}T12:00:00Z`);
@@ -53,8 +58,9 @@ export function lundiDe(date: string) {
 
 // Repas d'une personne un jour donné : services (midi, soir) et boîtes.
 export interface RepasDuJour {
-  services: number; // 1 ou 2
+  services: number; // 0, 1 ou 2
   boites: number; // total des boîtes du jour
+  collations?: number; // collations du jour
 }
 
 // Semaines d'une personne à partir de ses repas, jour par jour.
@@ -62,14 +68,19 @@ export function semainesDe(repasParJour: Map<string, RepasDuJour>): SemaineRepas
   const parSemaine = new Map<string, SemaineRepas>();
   for (const [date, r] of repasParJour) {
     const j = jour(date).getUTCDay();
-    if (j === 0 || j === 6 || r.services <= 0) continue; // pas de livraison le week-end
+    const n = r.collations ?? 0;
+    if (j === 0 || j === 6 || (r.services <= 0 && n <= 0)) continue; // pas de livraison le week-end
     const lundi = lundiDe(date);
     const s = parSemaine.get(lundi) ?? { lundi, jours: 0, formule: 1 as const, supplement: 0, jours1: 0, jours2: 0 };
-    s.jours++;
+    s.jours++; // jour livré (repas ou collation)
     if (r.services >= 2) s.formule = 2;
     if (r.services >= 2) s.jours2 = (s.jours2 ?? 0) + 1;
-    else s.jours1 = (s.jours1 ?? 0) + 1;
+    else if (r.services === 1) s.jours1 = (s.jours1 ?? 0) + 1;
     s.supplement += Math.max(0, r.boites - r.services);
+    if (n > 0) {
+      s.collations = (s.collations ?? 0) + n * prixCollation(r.services);
+      s.nbCollations = (s.nbCollations ?? 0) + n;
+    }
     parSemaine.set(lundi, s);
   }
   return [...parSemaine.values()].sort((a, b) => a.lundi.localeCompare(b.lundi));
@@ -84,10 +95,10 @@ export const prixSemaine = (s: SemaineRepas, tarifs: Tarifs, offre: number | nul
   const avecRemise = (n: number) => Math.round((n * (100 - Math.min(100, Math.max(0, s.remise ?? 0)))) / 100);
   if (offre == null && s.lundi >= DEBUT_PRIX_PAR_JOUR && s.jours1 != null && s.jours2 != null) {
     const repas = prixParJour(s.jours1, s.jours2, tarifs);
-    return avecRemise(repas + Math.round(((s.supplement ?? 0) * tarifs.un_repas) / 5)) + (s.livraison ?? 0);
+    return avecRemise(repas + Math.round(((s.supplement ?? 0) * tarifs.un_repas) / 5) + (s.collations ?? 0)) + (s.livraison ?? 0);
   }
   const base = offre ?? (s.formule === 2 ? tarifs.deux_repas : tarifs.un_repas);
-  return base + Math.round(((s.supplement ?? 0) * base) / (5 * s.formule)) + (s.livraison ?? 0);
+  return base + Math.round(((s.supplement ?? 0) * base) / (5 * s.formule)) + avecRemise(s.collations ?? 0) + (s.livraison ?? 0);
 };
 
 // Prix par jour : un jour à 1 repas vaut 1/5 de la formule 1 repas, un jour

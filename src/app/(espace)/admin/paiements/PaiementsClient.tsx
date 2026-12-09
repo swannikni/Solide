@@ -383,6 +383,7 @@ export function PaiementsClient({
                             <span className={s.jours < 5 ? "text-amber-700" : "text-c2b-text"}>
                               Sem. du {dateCourte(s.lundi)} · {s.jours} j · {s.formule} repas/j
                               {s.supplement ? ` · +${s.supplement} boîte${s.supplement > 1 ? "s" : ""} en plus` : ""}
+                              {s.nbCollations ? ` · ${s.nbCollations} collation${s.nbCollations > 1 ? "s" : ""} (${s.collations} DH)` : ""}
                               {s.livraison ? ` · livraison ${s.livraison} DH` : ""}
                               {s.remise ? (s.remise >= 100 ? " · offert" : ` · remise ${s.remise} %`) : ""}
                               {s.jours < 5 ? " ⚠️ incomplète" : ""}

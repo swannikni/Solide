@@ -1935,3 +1935,26 @@ alter table public.application_macros_plats enable row level security;
 drop policy if exists "macros plats admin" on public.application_macros_plats;
 create policy "macros plats admin" on public.application_macros_plats for all to authenticated
   using (public.application_is_admin()) with check (public.application_is_admin());
+
+-- Collations commandées (par personne et par jour). Catalogue : parametres « collations »
+-- ([{id, nom}]), nom modifiable comme les plats. Prix : voir src/lib/collations.ts.
+create table if not exists public.application_collations (
+  id uuid primary key default gen_random_uuid(),
+  date date not null,
+  nom text not null check (char_length(nom) between 1 and 80),
+  cle text generated always as (lower(btrim(nom))) stored,
+  choix text not null check (char_length(choix) between 1 and 20), -- id du catalogue (c1, c2…)
+  quantite smallint not null default 1 check (quantite between 1 and 100),
+  created_at timestamptz not null default now(),
+  unique (date, cle, choix)
+);
+create index if not exists application_collations_date on public.application_collations (date);
+alter table public.application_collations enable row level security;
+drop policy if exists "collations admin" on public.application_collations;
+create policy "collations admin" on public.application_collations for all to authenticated
+  using (public.application_is_admin()) with check (public.application_is_admin());
+alter table public.application_demandes_semaine add column if not exists collations jsonb not null default '[]'::jsonb;
+insert into public.application_parametres (cle, valeur) values
+  ('collations', '[{"id":"c1","nom":"Caramelized Banana Bowl"},{"id":"c2","nom":"Tropical Chia Bowl"}]'::jsonb)
+on conflict (cle) do nothing;
+-- application_renommer_personne : renomme aussi dans application_collations.

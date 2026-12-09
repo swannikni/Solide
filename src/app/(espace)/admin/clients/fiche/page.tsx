@@ -6,6 +6,7 @@ import { debutAVenir, lundiDe } from "@/lib/ma-semaine";
 import { completerTarifs, type Tarifs } from "@/lib/paiements";
 import { toutLire } from "@/lib/tout-lire";
 import type { Client, Questionnaire } from "@/lib/types";
+import { lireCatalogue } from "@/lib/collations";
 import { FicheClient, type FichePersonne, type RepasFiche } from "@/app/(espace)/admin/clients/fiche/FicheClient";
 
 export const dynamic = "force-dynamic";
@@ -168,6 +169,20 @@ export default async function FichePage({ searchParams }: { searchParams: Promis
       : Promise.resolve({ data: null }),
   ]);
 
+  // Collations de la personne et catalogue (noms).
+  const [{ data: collations }, { data: catalogue }] = await Promise.all([
+    personne
+      ? supabase
+          .from("application_collations")
+          .select("id, date, choix, quantite")
+          .eq("cle", personne.nom.trim().toLowerCase())
+          .order("date", { ascending: false })
+          .limit(500)
+          .returns<{ id: string; date: string; choix: string; quantite: number | null }[]>()
+      : Promise.resolve({ data: [] as { id: string; date: string; choix: string; quantite: number | null }[] }),
+    supabase.from("application_parametres").select("valeur").eq("cle", "collations").maybeSingle<{ valeur: unknown }>(),
+  ]);
+
   const repas: RepasFiche[] = [
     ...(extras ?? []).map((e) => ({ id: e.id, date: e.date, service: e.repas_type, quantite: e.quantite ?? 1 })),
     ...(commandes ?? []).map((x) => ({ id: x.id, date: x.date_livraison, service: x.repas_type, quantite: x.quantite ?? 1, appli: true })),
@@ -203,6 +218,8 @@ export default async function FichePage({ searchParams }: { searchParams: Promis
         lundiDefaut={debutAVenir() > decalerDate(lundiActuel, 4) ? lundiSuivant : lundiActuel}
         aujourdhui={aujourdhui}
         envoi={{ semaine: semaineEnvoi, menu: menuTexte }}
+        collations={(collations ?? []).map((c) => ({ id: c.id, date: c.date, choix: c.choix, quantite: c.quantite ?? 1 }))}
+        catalogue={lireCatalogue(catalogue?.valeur)}
       />
     </div>
   );

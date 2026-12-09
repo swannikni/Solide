@@ -2,6 +2,7 @@ import { exigerAdmin } from "@/lib/admin";
 import { TourneeClient, type ArretTournee, type FicheTournee, type SuiviTournee } from "@/app/(espace)/admin/tournee/TourneeClient";
 import { completerTarifs, type Tarifs } from "@/lib/paiements";
 import { dateDuJour, decalerDate, estDateValide, FUSEAU } from "@/lib/dates";
+import type { CollationChoisie } from "@/lib/collations";
 import { lundiDe, prixDemande, prixZone, type RepasChoisi, type Zone } from "@/lib/ma-semaine";
 
 export const dynamic = "force-dynamic";
@@ -90,6 +91,12 @@ export default async function TourneePage({ searchParams }: { searchParams: Prom
     ]);
 
   const tarifs = completerTarifs(parametre?.valeur);
+  const { data: collations } = await supabase
+    .from("application_collations")
+    .select("nom, date, choix, quantite")
+    .gte("date", lundi)
+    .lte("date", vendredi)
+    .returns<{ nom: string; date: string; choix: string; quantite: number | null }[]>();
   const ficheDe = new Map((fiches ?? []).map((f) => [f.nom.trim().toLowerCase(), f]));
   const payeDe = new Map((paiements ?? []).map((p) => [p.cle, p]));
   const lien = (complement: string | null, lat: number | null, lng: number | null) =>
@@ -135,12 +142,40 @@ export default async function TourneePage({ searchParams }: { searchParams: Prom
     }));
   }
 
+  // Collations : comptées dans le sac du jour et dans le prix de la semaine.
+  const collationsSemaine = new Map<string, CollationChoisie[]>();
+  for (const c of collations ?? []) {
+    const k = c.nom.trim().toLowerCase();
+    const cle = `n:${k}`;
+    const q = Math.max(1, c.quantite ?? 1);
+    collationsSemaine.set(cle, [...(collationsSemaine.get(cle) ?? []), ...Array.from({ length: q }, () => ({ date: c.date, collation: c.choix }))]);
+    if (c.date !== date) continue;
+    const f = ficheDe.get(k);
+    const a = arrets.get(cle) ?? {
+      cle,
+      midi: 0,
+      soir: 0,
+      frais: 0,
+      reste: null,
+      montant: null,
+      recu: 0,
+      retrait: false,
+      nom: c.nom.trim(),
+      telephone: f?.telephone ?? null,
+      adresse: f?.adresse ?? null,
+      lien: lien(f?.complement ?? null, null, null),
+      modifiable: true,
+    };
+    a.collations = (a.collations ?? 0) + q;
+    arrets.set(cle, a);
+  }
+
   // Prix de livraison du jour et reste à payer de la semaine.
   for (const a of arrets.values()) {
     const f = a.cle.startsWith("n:") ? ficheDe.get(a.cle.slice(2)) : undefined;
     const zone = f?.zone ?? null;
     a.retrait = zone === "retrait" || !!f?.partenaire;
-    const prix = prixDemande(semaine.get(a.cle) ?? [], zone, tarifs, { remise: f?.remise ?? 0, livraisonOfferte: !!f?.livraison_offerte });
+    const prix = prixDemande(semaine.get(a.cle) ?? [], zone, tarifs, { remise: f?.remise ?? 0, livraisonOfferte: !!f?.livraison_offerte }, collationsSemaine.get(a.cle) ?? []);
     a.frais = prix.prixLivraison === 0 || prix.prixLivraison == null ? 0 : (prixZone(zone) ?? 0);
     const p = payeDe.get(a.cle);
     a.reste = p ? Math.max(0, Number(p.montant) - Number(p.recu)) : (prix.total ?? null);

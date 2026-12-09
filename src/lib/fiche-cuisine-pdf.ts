@@ -62,7 +62,13 @@ export function genererFichePdf(
     titreDate,
     services,
     logo,
-  }: { titreDate: string; services: ServiceFiche[]; logo?: { data: string; ratio: number } | null }
+    collations = [],
+  }: {
+    titreDate: string;
+    services: ServiceFiche[];
+    logo?: { data: string; ratio: number } | null;
+    collations?: { nom: string; total: number; lignes: { nom: string; quantite: number | null }[] }[];
+  }
 ): Blob {
   const doc = new JsPdf({ unit: "mm", format: "a4" });
   const marge = 14;
@@ -258,6 +264,40 @@ export function genererFichePdf(
       y += 5;
     }
     y += 4;
+  }
+
+  // ---------- Collations ----------
+  if (collations.length) {
+    serviceEnCours = null;
+    palierEnCours = null;
+    place(30);
+    doc.setFillColor(46, 110, 80);
+    doc.roundedRect(marge, y, largeur, 13, 2.5, 2.5, "F");
+    police(14, "bold", [255, 255, 255]);
+    doc.text("Collations", marge + 5, y + 8.6);
+    const n = collations.reduce((t, c) => t + c.total, 0);
+    police(11, "bold", [255, 255, 255]);
+    doc.text(`${n} collation${n > 1 ? "s" : ""}`, marge + largeur - 4, y + 8.6, { align: "right" });
+    y += 17;
+    for (const c of collations) {
+      place(18);
+      doc.setFillColor(228, 240, 232);
+      doc.rect(marge, y, largeur, 9, "F");
+      police(11.5, "bold", VERT);
+      doc.text(c.nom, marge + 4, y + 6.1);
+      doc.text(`Total : ${c.total}`, marge + largeur - 4, y + 6.1, { align: "right" });
+      y += 11;
+      for (const l of c.lignes) {
+        place(7);
+        doc.setDrawColor(...GRIS);
+        doc.setLineWidth(0.3);
+        doc.roundedRect(marge + 4, y, 3.6, 3.6, 0.6, 0.6, "S");
+        police(11, "bold", VERT);
+        doc.text(`${l.nom}${(l.quantite ?? 1) > 1 ? `  ×${l.quantite}` : ""}`, colNom, y + 3);
+        y += 6.5;
+      }
+      y += 3;
+    }
   }
 
   // ---------- Pied de page ----------

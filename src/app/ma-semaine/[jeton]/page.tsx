@@ -5,6 +5,7 @@ import { dateDuJour, decalerDate } from "@/lib/dates";
 import { encoreModifiable, lundiDe, type RepasChoisi, type Zone } from "@/lib/ma-semaine";
 import { MonEspaceClient, type SemaineOuverte, type SemaineCompte } from "@/app/ma-semaine/[jeton]/MonEspaceClient";
 import { Logo } from "@/components/Logo";
+import { DEBUT_COLLATIONS, lireCatalogue, type CollationChoisie } from "@/lib/collations";
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
@@ -143,7 +144,7 @@ export default async function MonEspacePage({ params }: { params: Promise<{ jeto
   const finOuverte = decalerDate(lundis[lundis.length - 1], 4);
   const motif = fiche.nom.replace(/[%_\\]/g, "\\$&");
 
-  const [{ data: menu }, { data: repasPrevus }, { data: paiements }, { data: demandes }, { data: parametre }] = await Promise.all([
+  const [{ data: menu }, { data: repasPrevus }, { data: paiements }, { data: demandes }, { data: parametre }, { data: collationsPrevues }, { data: catalogue }] = await Promise.all([
     admin
       .from("application_cuisine_services")
       .select("date, repas_type, plat")
@@ -167,12 +168,24 @@ export default async function MonEspacePage({ params }: { params: Promise<{ jeto
       .returns<{ semaine: string; montant: number; recu: number }[]>(),
     admin
       .from("application_demandes_semaine")
-      .select("semaine, repas")
+      .select("semaine, repas, collations")
       .eq("personne_id", fiche.id)
       .eq("statut", "a_valider")
-      .returns<{ semaine: string; repas: RepasChoisi[] }[]>(),
+      .returns<{ semaine: string; repas: RepasChoisi[]; collations: CollationChoisie[] | null }[]>(),
     admin.from("application_parametres").select("valeur").eq("cle", "tarifs").maybeSingle<{ valeur: object }>(),
+    admin
+      .from("application_collations")
+      .select("date, choix, quantite")
+      .eq("cle", fiche.nom.trim().toLowerCase())
+      .gte("date", debutHistorique)
+      .lte("date", finOuverte)
+      .order("date")
+      .returns<{ date: string; choix: string; quantite: number | null }[]>(),
+    admin.from("application_parametres").select("valeur").eq("cle", "collations").maybeSingle<{ valeur: unknown }>(),
   ]);
+  const collations: CollationChoisie[] = (collationsPrevues ?? []).flatMap((c) =>
+    Array.from({ length: Math.max(1, c.quantite ?? 1) }, () => ({ date: c.date, collation: c.choix }))
+  );
 
   const prevus: RepasChoisi[] = (repasPrevus ?? []).map((r) => ({ date: r.date, service: r.repas_type }));
   const semainesOuvertes: SemaineOuverte[] = lundis.map((lundi) => {
@@ -185,14 +198,17 @@ export default async function MonEspacePage({ params }: { params: Promise<{ jeto
         modifiable: encoreModifiable(date),
         midi: menu?.find((m) => m.date === date && m.repas_type === "dejeuner")?.plat ?? null,
         soir: menu?.find((m) => m.date === date && m.repas_type === "diner")?.plat ?? null,
+        collations: date >= DEBUT_COLLATIONS,
       })),
       prevus: prevus.filter((r) => r.date >= lundi && r.date <= jours[4]),
       enAttente: demande?.repas ?? null,
+      collationsPrevues: collations.filter((c) => c.date >= lundi && c.date <= jours[4]),
+      collationsEnAttente: demande ? (demande.collations ?? []) : null,
     };
   });
 
   // Semaines du compte (historique et à payer) : repas au planning + paiements.
-  const lundisCompte = new Set<string>([...prevus.map((r) => lundiDe(r.date)), ...(paiements ?? []).map((p) => p.semaine)]);
+  const lundisCompte = new Set<string>([...prevus.map((r) => lundiDe(r.date)), ...collations.map((c) => lundiDe(c.date)), ...(paiements ?? []).map((p) => p.semaine)]);
   const semainesCompte: SemaineCompte[] = [...lundisCompte]
     .sort((a, b) => b.localeCompare(a))
     .map((lundi) => {
@@ -200,6 +216,7 @@ export default async function MonEspacePage({ params }: { params: Promise<{ jeto
       return {
         lundi,
         repas: prevus.filter((r) => lundiDe(r.date) === lundi),
+        collations: collations.filter((c) => lundiDe(c.date) === lundi),
         montant: p ? Number(p.montant) : null,
         recu: p ? Number(p.recu) : 0,
       };
@@ -210,7 +227,8 @@ export default async function MonEspacePage({ params }: { params: Promise<{ jeto
       jeton={jeton}
       prenom={fiche.nom.trim().split(/\s+/)[0]}
       aujourdhui={aujourdhui}
-      connu={prevus.length > 0}
+      connu={prevus.length > 0 || collations.length > 0}
+      catalogue={lireCatalogue(catalogue?.valeur)}
       fiche={{
         allergies: fiche.allergies ?? "",
         refus: fiche.refus ?? "",

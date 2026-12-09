@@ -6,17 +6,21 @@ import { Check, MapPin } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { REPAS_LIVRAISON_OFFERTE, ZONES, debutAVenir, prixZone, encoreModifiable, lundiDe, prixDemande, zoneDuQuartier, type Conditions, type RepasChoisi, type Service } from "@/lib/ma-semaine";
 import type { Tarifs } from "@/lib/paiements";
+import { prixCollation, type Collation, type CollationChoisie } from "@/lib/collations";
 
 export interface SemaineOuverte {
   lundi: string;
-  jours: { date: string; modifiable: boolean; midi: string | null; soir: string | null }[];
+  jours: { date: string; modifiable: boolean; midi: string | null; soir: string | null; collations: boolean }[];
   prevus: RepasChoisi[]; // déjà au planning de la cuisine
   enAttente: RepasChoisi[] | null; // première commande en attente de validation
+  collationsPrevues: CollationChoisie[];
+  collationsEnAttente: CollationChoisie[] | null;
 }
 
 export interface SemaineCompte {
   lundi: string;
   repas: RepasChoisi[];
+  collations: CollationChoisie[];
   montant: number | null; // montant enregistré par Chef2Box (sinon estimé)
   recu: number;
 }
@@ -60,12 +64,20 @@ const jourLong = (date: string) =>
 const jourCourt = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString("fr-FR", { day: "numeric", month: "short", timeZone: "UTC" });
 const cle = (r: RepasChoisi) => `${r.date}|${r.service}`;
 const versRepas = (k: string): RepasChoisi => ({ date: k.slice(0, 10), service: k.slice(11) as Service });
+// Collations dans la même sélection : « AAAA-MM-JJ|col:c1 ».
+const cleCol = (c: CollationChoisie) => `${c.date}|col:${c.collation}`;
+const estCol = (k: string) => k.slice(10, 15) === "|col:";
+const versCol = (k: string): CollationChoisie => ({ date: k.slice(0, 10), collation: k.slice(15) });
+const choixInitial = (s: SemaineOuverte) => [
+  ...new Set([...(s.enAttente ?? s.prevus).map(cle), ...(s.enAttente ? (s.collationsEnAttente ?? []) : s.collationsPrevues).map(cleCol)]),
+];
 
 export function MonEspaceClient({
   jeton,
   prenom,
   aujourdhui,
   connu,
+  catalogue = [],
   fiche,
   semainesOuvertes,
   semainesCompte,
@@ -79,6 +91,7 @@ export function MonEspaceClient({
   prenom: string;
   aujourdhui: string;
   connu: boolean;
+  catalogue?: Collation[]; // collations proposées
   fiche: { allergies: string; refus: string; note: string; quartier: string; adresse: string; lien: string; telephone: string };
   semainesOuvertes: SemaineOuverte[];
   semainesCompte: SemaineCompte[];
@@ -94,7 +107,7 @@ export function MonEspaceClient({
   const [lundi, setLundi] = useState(semainesOuvertes[0]?.lundi ?? "");
   // Sélection par semaine : ce qui est prévu (ou en attente), modifiable.
   const [choix, setChoix] = useState<Record<string, string[]>>(() =>
-    Object.fromEntries(semainesOuvertes.map((s) => [s.lundi, (s.enAttente ?? s.prevus).map(cle)]))
+    Object.fromEntries(semainesOuvertes.map((s) => [s.lundi, choixInitial(s)]))
   );
   const [form, setForm] = useState({
     allergies: fiche.allergies,
@@ -113,11 +126,13 @@ export function MonEspaceClient({
 
   const zone = form.quartier ? zoneDuQuartier(form.quartier) : null;
   const semaine = semainesOuvertes.find((s) => s.lundi === lundi);
-  const recap = !!semaine && (semaine.prevus.length > 0 || !!semaine.enAttente) && !modifie[lundi];
+  const recap = !!semaine && (semaine.prevus.length > 0 || semaine.collationsPrevues.length > 0 || !!semaine.enAttente) && !modifie[lundi];
   const peutModifier = !!semaine?.jours.some((j) => j.modifiable);
   const coches = choix[lundi] ?? [];
-  const repasSemaine = coches.map(versRepas);
-  const prix = prixDemande(repasSemaine, zone, tarifs, conditions);
+  const repasSemaine = coches.filter((k) => !estCol(k)).map(versRepas);
+  const collationsSemaine = coches.filter(estCol).map(versCol);
+  const prix = prixDemande(repasSemaine, zone, tarifs, conditions, collationsSemaine);
+  const nomCollation = (id: string) => catalogue.find((c) => c.id === id)?.nom ?? "Collation";
   const livraisonNormale = (prixZone(zone) ?? 0) * prix.jours;
   const economie = prix.brut - prix.prixRepas + (prix.prixLivraison === 0 ? livraisonNormale : 0);
   const lundiActuel = lundiDe(aujourdhui);
@@ -147,12 +162,18 @@ export function MonEspaceClient({
 
   async function commander() {
     if (!semaine) return;
-    if (coches.length === 0 && semaine.prevus.length === 0) return setMessage({ texte: "Choisissez au moins un repas.", ok: false });
+    if (coches.length === 0 && semaine.prevus.length === 0 && semaine.collationsPrevues.length === 0)
+      return setMessage({ texte: "Choisissez au moins un repas ou une collation.", ok: false });
     if (!zone) return setMessage({ texte: "Choisissez votre quartier de livraison.", ok: false });
     if (!whatsappValide(form.telephone)) return setMessage({ texte: "Indiquez votre numéro WhatsApp (obligatoire).", ok: false });
     const modifiables = new Set(semaine.jours.filter((j) => j.modifiable).map((j) => j.date));
     const d = await appeler(
-      { action: "commander", semaine: lundi, repas: repasSemaine.filter((r) => modifiables.has(r.date)), quartier: form.quartier, adresse: form.adresse, lien: form.lien, telephone: form.telephone },
+      {
+        action: "commander",
+        semaine: lundi,
+        repas: repasSemaine.filter((r) => modifiables.has(r.date)),
+        collations: collationsSemaine.filter((c) => modifiables.has(c.date)),
+        quartier: form.quartier, adresse: form.adresse, lien: form.lien, telephone: form.telephone },
       "commander"
     );
     if (!d) return;
@@ -179,6 +200,18 @@ export function MonEspaceClient({
     router.refresh();
   }
 
+  async function annulerCollation(c: CollationChoisie) {
+    if (!window.confirm(`Annuler la collation du ${jourLong(c.date)} (${nomCollation(c.collation)}) ?`)) return;
+    const d = await appeler({ action: "annulerCollation", date: c.date, collation: c.collation }, cleCol(c));
+    if (!d) return;
+    setChoix((x) => {
+      const l = lundiDe(c.date);
+      return { ...x, [l]: (x[l] ?? []).filter((k) => k !== cleCol(c)) };
+    });
+    setMessage({ texte: "Collation annulée ✓", ok: true });
+    router.refresh();
+  }
+
   async function enregistrerFiche() {
     if (!whatsappValide(form.telephone)) return setMessage({ texte: "Indiquez votre numéro WhatsApp (obligatoire).", ok: false });
     const d = await appeler({ action: "fiche", ...form }, "fiche");
@@ -196,8 +229,19 @@ export function MonEspaceClient({
     const j = semainesOuvertes.flatMap((s) => s.jours).find((x) => x.date === r.date);
     return r.service === "dejeuner" ? j?.midi : j?.soir;
   };
-  const montantDe = (s: SemaineCompte) => s.montant ?? prixDemande(s.repas, zone, tarifs, conditions).total ?? prixDemande(s.repas, zone, tarifs, conditions).prixRepas;
-  const aPayer = semainesCompte.filter((s) => s.repas.length > 0 && montantDe(s) - s.recu > 0);
+  const montantDe = (s: SemaineCompte) => {
+    if (s.montant != null) return s.montant;
+    const p = prixDemande(s.repas, zone, tarifs, conditions, s.collations);
+    return p.total ?? p.prixRepas;
+  };
+  const aPayer = semainesCompte.filter((s) => s.repas.length + s.collations.length > 0 && montantDe(s) - s.recu > 0);
+  // Collations à venir (annulables jusqu'à la veille 22 h).
+  const collationsAVenir = [
+    ...semainesCompte.flatMap((s) => s.collations),
+    ...semainesOuvertes.flatMap((s) => (s.enAttente ? (s.collationsEnAttente ?? []) : [])),
+  ]
+    .filter((c, i, l) => c.date >= depuis && l.findIndex((x) => cleCol(x) === cleCol(c)) === i)
+    .sort((a, b) => cleCol(a).localeCompare(cleCol(b)));
   const totalDu = aPayer.reduce((t, s) => t + (montantDe(s) - s.recu), 0);
   const historique = semainesCompte.filter((s) => s.lundi < lundiActuel);
 
@@ -416,7 +460,7 @@ export function MonEspaceClient({
             {recap && (
               <ul className="space-y-1.5">
                 {semaine.jours
-                  .filter((j) => SERVICES.some((s) => coches.includes(`${j.date}|${s.cle}`)))
+                  .filter((j) => SERVICES.some((s) => coches.includes(`${j.date}|${s.cle}`)) || coches.some((k) => estCol(k) && k.startsWith(j.date)))
                   .map((j) => (
                     <li key={j.date} className="carte flex items-center justify-between gap-2 px-3 py-2.5">
                       <span className="text-sm font-bold text-c2b-green first-letter:uppercase">{jourLong(j.date)}</span>
@@ -426,6 +470,13 @@ export function MonEspaceClient({
                             {s.icone} {s.libelle}
                           </span>
                         ))}
+                        {coches
+                          .filter((k) => estCol(k) && k.startsWith(j.date))
+                          .map((k) => (
+                            <span key={k} className="rounded-full bg-emerald-600 px-2.5 py-1 text-xs font-bold text-white">
+                              🥣 {nomCollation(versCol(k).collation)}
+                            </span>
+                          ))}
                       </span>
                     </li>
                   ))}
@@ -438,6 +489,9 @@ export function MonEspaceClient({
               <ol className="mt-1.5 list-decimal space-y-0.5 pl-5 text-[13px] text-c2b-cream/90">
                 <li>Choisissez la semaine.</li>
                 <li>Touchez ☀️ Midi et/ou 🌙 Soir pour chaque jour où vous voulez un repas.</li>
+                {semaine.jours.some((j) => j.collations) && catalogue.length > 0 && (
+                  <li>Envie d&apos;un petit plus ? Ajoutez une 🥣 collation (65 DH avec midi + soir, 75 DH avec 1 repas, 85 DH seule).</li>
+                )}
                 <li>Vérifiez votre quartier de livraison : le prix s&apos;affiche en bas.</li>
                 <li>Touchez « Valider ma commande ». Modifiable jusqu&apos;à la veille 22 h.</li>
               </ol>
@@ -463,7 +517,7 @@ export function MonEspaceClient({
                 <button
                   key={libelle}
                   onClick={() => {
-                    const figes = coches.filter((c) => !semaine.jours.find((j) => j.date === c.slice(0, 10))?.modifiable);
+                    const figes = coches.filter((c) => estCol(c) || !semaine.jours.find((j) => j.date === c.slice(0, 10))?.modifiable);
                     const ouverts = semaine.jours.filter((j) => j.modifiable).flatMap((j) => services.map((s) => `${j.date}|${s}`));
                     setChoix((c) => ({ ...c, [lundi]: [...figes, ...ouverts] }));
                   }}
@@ -502,6 +556,37 @@ export function MonEspaceClient({
                       );
                     })}
                   </div>
+                  {j.collations && catalogue.length > 0 && (
+                    <div className="mt-2">
+                      <p className="mb-1 text-[11px] font-bold text-c2b-muted">
+                        🥣 Collation{" "}
+                        <span className="font-semibold">
+                          ({prixCollation(SERVICES.filter((s) => coches.includes(`${j.date}|${s.cle}`)).length)} DH
+                          {SERVICES.filter((s) => coches.includes(`${j.date}|${s.cle}`)).length < 2 ? ", 65 DH avec midi + soir" : ""})
+                        </span>
+                      </p>
+                      <div className="grid grid-cols-2 gap-2">
+                        {catalogue.map((c) => {
+                          const k = cleCol({ date: j.date, collation: c.id });
+                          const actif = coches.includes(k);
+                          return (
+                            <button
+                              key={c.id}
+                              disabled={!j.modifiable}
+                              aria-pressed={actif}
+                              onClick={() => setChoix((x) => ({ ...x, [lundi]: actif ? coches.filter((y) => y !== k) : [...coches, k] }))}
+                              className={`flex items-center justify-between gap-1 rounded-xl border-2 px-2.5 py-2 text-left text-xs font-bold leading-snug transition ${
+                                actif ? "border-emerald-600 bg-emerald-600 text-white" : "border-c2b-green/10 bg-white text-c2b-green"
+                              }`}
+                            >
+                              {c.nom}
+                              {actif && <Check size={15} className="flex-shrink-0" />}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>
@@ -524,6 +609,14 @@ export function MonEspaceClient({
                     {prix.jours2} jour{prix.jours2 > 1 ? "s" : ""} × midi + soir
                   </span>
                   <span>{Math.round((prix.jours2 * tarifs.deux_repas) / 5)} DH</span>
+                </p>
+              )}
+              {prix.nbCollations > 0 && (
+                <p className="flex justify-between">
+                  <span>
+                    🥣 {prix.nbCollations} collation{prix.nbCollations > 1 ? "s" : ""}
+                  </span>
+                  <span>{prix.brutCollations} DH</span>
                 </p>
               )}
               {prix.remise > 0 && prix.brut > 0 && (
@@ -599,7 +692,7 @@ export function MonEspaceClient({
                 {modifie[lundi] && (
                   <button
                     onClick={() => {
-                      setChoix((c) => ({ ...c, [lundi]: (semaine.enAttente ?? semaine.prevus).map(cle) }));
+                      setChoix((c) => ({ ...c, [lundi]: choixInitial(semaine) }));
                       setModifie((m) => ({ ...m, [lundi]: false }));
                     }}
                     className="w-full py-2 text-sm font-semibold text-c2b-muted"
@@ -614,7 +707,7 @@ export function MonEspaceClient({
 
       {/* ---- À venir ---- */}
       {onglet === "avenir" &&
-        (aVenir.length === 0 ? (
+        (aVenir.length === 0 && collationsAVenir.length === 0 ? (
           <p className="carte p-5 text-center text-sm text-c2b-muted">{depuis > aujourdhui
               ? "Votre semaine est terminée. Choisissez la semaine prochaine dans l'onglet 🛒 Commander."
               : "Aucun repas prévu. Commandez dans l'onglet 🛒 Commander."}</p>
@@ -645,6 +738,24 @@ export function MonEspaceClient({
                 </li>
               );
             })}
+            {collationsAVenir.map((c) => (
+              <li key={cleCol(c)} className="carte flex items-center gap-3 p-3">
+                <span className="h-10 w-1.5 flex-shrink-0 rounded-full bg-emerald-600" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-bold text-c2b-green first-letter:uppercase">{jourLong(c.date)} · 🥣 collation</span>
+                  <span className="block truncate text-xs text-c2b-muted">{nomCollation(c.collation)}</span>
+                </span>
+                {encoreModifiable(c.date) && (
+                  <button
+                    onClick={() => annulerCollation(c)}
+                    disabled={enCours === cleCol(c)}
+                    className="flex-shrink-0 rounded-full border border-red-200 px-3 py-1.5 text-xs font-bold text-red-700"
+                  >
+                    {enCours === cleCol(c) ? "…" : "Annuler"}
+                  </button>
+                )}
+              </li>
+            ))}
           </ul>
         ))}
 
@@ -662,7 +773,8 @@ export function MonEspaceClient({
                 <span>
                   <strong className="text-c2b-green">Sem. du {jourCourt(s.lundi)}</strong>
                   <span className="block text-xs text-c2b-muted">
-                    {s.repas.length} repas{s.montant == null ? " · estimation" : ""}
+                    {s.repas.length} repas{s.collations.length ? ` · ${s.collations.length} collation${s.collations.length > 1 ? "s" : ""}` : ""}
+                    {s.montant == null ? " · estimation" : ""}
                     {s.recu > 0 ? ` · déjà réglé ${s.recu} DH` : ""}
                   </span>
                 </span>
@@ -703,7 +815,7 @@ export function MonEspaceClient({
                   <span>
                     <strong className="text-c2b-green">Sem. du {jourCourt(s.lundi)}</strong>
                     <span className="block text-xs text-c2b-muted">
-                      {s.repas.length} repas · {du} DH
+                      {s.repas.length} repas{s.collations.length ? ` · ${s.collations.length} collation${s.collations.length > 1 ? "s" : ""}` : ""} · {du} DH
                     </span>
                   </span>
                   {reste === 0 ? <strong className="text-emerald-700">Payé ✓</strong> : <strong className="text-red-700">Reste {reste} DH</strong>}

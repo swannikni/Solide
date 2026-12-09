@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { completerTarifs } from "@/lib/paiements";
 import { encoreModifiable, lundiDe, prixDemande, zoneDuQuartier, type RepasChoisi, type Service } from "@/lib/ma-semaine";
 import { dateDuJour, decalerDate, estDateValide } from "@/lib/dates";
+import { DEBUT_COLLATIONS, lireCatalogue, type CollationChoisie } from "@/lib/collations";
 
 // Espace client « Mon espace Chef2Box » (lien personnel /ma-semaine/<jeton>).
 // Route publique, le jeton fait office d'accès. Trois actions :
@@ -149,7 +150,46 @@ export async function POST(request: Request) {
     .from("application_cuisine_extras")
     .select("id", { count: "exact", head: true })
     .ilike("nom", motif(fiche.nom));
-  const connu = (dejaVenu ?? 0) > 0;
+  const { count: dejaCollation } = await admin
+    .from("application_collations")
+    .select("id", { count: "exact", head: true })
+    .eq("cle", fiche.nom.trim().toLowerCase());
+  const connu = (dejaVenu ?? 0) + (dejaCollation ?? 0) > 0;
+  const { data: parametreCollations } = await admin.from("application_parametres").select("valeur").eq("cle", "collations").maybeSingle<{ valeur: unknown }>();
+  const catalogue = lireCatalogue(parametreCollations?.valeur);
+  const nomCollation = (id: string) => catalogue.find((c) => c.id === id)?.nom ?? "collation";
+  const libelleCollation = (c: CollationChoisie) =>
+    `${new Date(`${c.date}T12:00:00Z`).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" })} 🥣 ${nomCollation(c.collation)}`;
+
+  // ---- Annuler une collation ----
+  if (action === "annulerCollation") {
+    const date = typeof d.date === "string" && estDateValide(d.date) ? d.date : null;
+    const choix = typeof d.collation === "string" ? d.collation.slice(0, 20) : null;
+    if (!date || !choix || !encoreModifiable(date)) return repondre({ erreur: "Cette collation ne peut plus être annulée (après la veille 22 h)." }, 400);
+    const { data: supprimes, error } = await admin
+      .from("application_collations")
+      .delete()
+      .eq("cle", fiche.nom.trim().toLowerCase())
+      .eq("date", date)
+      .eq("choix", choix)
+      .select("id");
+    if (error) return repondre({ erreur: "Annulation impossible, réessayez." }, 500);
+    if (supprimes?.length) await prevenirAdmin(admin, fiche.nom, 0, `a annulé ${libelleCollation({ date, collation: choix })}.`);
+    const { data: attente } = await admin
+      .from("application_demandes_semaine")
+      .select("id, collations")
+      .eq("personne_id", fiche.id)
+      .eq("semaine", lundiDe(date))
+      .eq("statut", "a_valider")
+      .maybeSingle<{ id: string; collations: CollationChoisie[] | null }>();
+    if (attente) {
+      await admin
+        .from("application_demandes_semaine")
+        .update({ collations: (attente.collations ?? []).filter((c) => !(c.date === date && c.collation === choix)) })
+        .eq("id", attente.id);
+    }
+    return repondre({ ok: true });
+  }
 
   // ---- Annuler un repas ----
   if (action === "annuler") {
@@ -198,6 +238,15 @@ export async function POST(request: Request) {
     vus.add(`${date}|${service}`);
     repas.push({ date, service });
   }
+  const collations: CollationChoisie[] = [];
+  for (const c of Array.isArray(d.collations) ? d.collations.slice(0, 20) : []) {
+    const date = (c as CollationChoisie)?.date;
+    const id = (c as CollationChoisie)?.collation;
+    if (typeof date !== "string" || date < semaine || date > vendredi || date < DEBUT_COLLATIONS || !catalogue.some((x) => x.id === id)) continue;
+    if (!encoreModifiable(date) || vus.has(`${date}|col:${id}`)) continue;
+    vus.add(`${date}|col:${id}`);
+    collations.push({ date, collation: id });
+  }
 
   // Livraison : quartier choisi à la commande, sinon celui de la fiche.
   const quartier = texte(d.quartier, 60) ?? fiche.quartier;
@@ -225,19 +274,23 @@ export async function POST(request: Request) {
     // seul l'admin peut les changer.
     const { data: enAttente } = await admin
       .from("application_demandes_semaine")
-      .select("id, repas")
+      .select("id, repas, collations")
       .eq("personne_id", fiche.id)
       .eq("semaine", semaine)
       .eq("statut", "a_valider")
-      .maybeSingle<{ id: string; repas: RepasChoisi[] }>();
+      .maybeSingle<{ id: string; repas: RepasChoisi[]; collations: CollationChoisie[] | null }>();
     const figes = (enAttente?.repas ?? []).filter((r) => !encoreModifiable(r.date));
     const tous = [...figes, ...repas.filter((r) => !figes.some((f) => f.date === r.date && f.service === r.service))];
-    if (tous.length === 0) return repondre({ erreur: "Choisissez au moins un repas (jusqu'à la veille 22 h)." }, 400);
-    const prix = prixDemande(tous, zone, tarifs, { remise: fiche.remise ?? 0, livraisonOfferte: !!fiche.livraison_offerte });
+    const collationsFigees = (enAttente?.collations ?? []).filter((c) => !encoreModifiable(c.date));
+    const toutesCollations = [...collationsFigees, ...collations.filter((c) => !collationsFigees.some((f) => f.date === c.date && f.collation === c.collation))];
+    if (tous.length === 0 && toutesCollations.length === 0)
+      return repondre({ erreur: "Choisissez au moins un repas ou une collation (jusqu'à la veille 22 h)." }, 400);
+    const prix = prixDemande(tous, zone, tarifs, { remise: fiche.remise ?? 0, livraisonOfferte: !!fiche.livraison_offerte }, toutesCollations);
     const ligne = {
       personne_id: fiche.id,
       semaine,
       repas: tous,
+      collations: toutesCollations,
       allergies: fiche.allergies,
       refus: fiche.refus,
       note: fiche.note,
@@ -269,7 +322,28 @@ export async function POST(request: Request) {
   const aRetirer = (existants ?? []).filter((x) => encoreModifiable(x.date) && !choisis.has(`${x.date}|${x.repas_type}`)).map((x) => x.id);
   const aAjouter = repas.filter((r) => !(existants ?? []).some((x) => x.date === r.date && x.repas_type === r.service));
   const restants = (existants ?? []).filter((x) => !aRetirer.includes(x.id)).length + aAjouter.length;
-  if (restants === 0 && (existants ?? []).length === 0) return repondre({ erreur: "Choisissez au moins un repas." }, 400);
+  // Collations : même principe (jours encore modifiables = exactement le choix).
+  const { data: collationsExistantes } = await admin
+    .from("application_collations")
+    .select("id, date, choix")
+    .eq("cle", fiche.nom.trim().toLowerCase())
+    .gte("date", semaine)
+    .lte("date", vendredi)
+    .returns<{ id: string; date: string; choix: string }[]>();
+  const collationsChoisies = new Set(collations.map((c) => `${c.date}|${c.collation}`));
+  const collationsARetirer = (collationsExistantes ?? []).filter((x) => encoreModifiable(x.date) && !collationsChoisies.has(`${x.date}|${x.choix}`));
+  const collationsAAjouter = collations.filter((c) => !(collationsExistantes ?? []).some((x) => x.date === c.date && x.choix === c.collation));
+  const collationsRestantes = (collationsExistantes ?? []).length - collationsARetirer.length + collationsAAjouter.length;
+  if (restants === 0 && collationsRestantes === 0 && (existants ?? []).length === 0 && (collationsExistantes ?? []).length === 0)
+    return repondre({ erreur: "Choisissez au moins un repas ou une collation." }, 400);
+  if (collationsARetirer.length) {
+    const { error } = await admin.from("application_collations").delete().in("id", collationsARetirer.map((x) => x.id));
+    if (error) return repondre({ erreur: "Modification impossible, réessayez." }, 500);
+  }
+  if (collationsAAjouter.length) {
+    const { error } = await admin.from("application_collations").insert(collationsAAjouter.map((c) => ({ date: c.date, nom: fiche.nom, choix: c.collation })));
+    if (error) return repondre({ erreur: "Commande impossible, réessayez." }, 500);
+  }
   if (aRetirer.length) {
     const { error } = await admin.from("application_cuisine_extras").delete().in("id", aRetirer);
     if (error) return repondre({ erreur: "Modification impossible, réessayez." }, 500);
@@ -293,17 +367,19 @@ export async function POST(request: Request) {
     );
     if (error) return repondre({ erreur: "Commande impossible, réessayez." }, 500);
   }
-  if (aAjouter.length || aRetirer.length) {
+  if (aAjouter.length || aRetirer.length || collationsAAjouter.length || collationsARetirer.length) {
     const retires = (existants ?? []).filter((x) => aRetirer.includes(x.id)).map((x) => ({ date: x.date, service: x.repas_type }));
     const tri = (a: RepasChoisi, b: RepasChoisi) => (a.date + a.service).localeCompare(b.date + b.service);
     const texte = [
       aAjouter.length && `➕ ${[...aAjouter].sort(tri).map(libelleRepas).join(", ")}`,
+      collationsAAjouter.length && `➕ ${collationsAAjouter.map(libelleCollation).join(", ")}`,
       retires.length && `➖ ${retires.sort(tri).map(libelleRepas).join(", ")}`,
+      collationsARetirer.length && `➖ ${collationsARetirer.map((x) => libelleCollation({ date: x.date, collation: x.choix })).join(", ")}`,
     ]
       .filter(Boolean)
       .join(" · ");
     // Première commande de la semaine → « Nouvelle commande », sinon « modification ».
-    if ((existants ?? []).length === 0) await prevenirAdmin(admin, fiche.nom, restants);
+    if ((existants ?? []).length === 0 && (collationsExistantes ?? []).length === 0) await prevenirAdmin(admin, fiche.nom, restants);
     else await prevenirAdmin(admin, fiche.nom, restants, `a modifié sa semaine (${restants} repas) — ${texte}`);
   }
   return repondre({ ok: true, aValider: false });
