@@ -81,7 +81,7 @@ export function prixDemande(
   const jours2 = [...parJour.values()].filter((s) => s.size >= 2).length;
   const deux = jours2 > 0;
   const brutRepas = prixParJour(joursRepas - jours2, jours2, tarifs);
-  // Collations : prix selon les repas du même jour (65 / 75 / 85 DH).
+  // Collations : prix selon les repas du même jour (65 DH avec un repas, 75 DH seule).
   const collationsParJour = new Map<string, number>();
   for (const c of collations) collationsParJour.set(c.date, (collationsParJour.get(c.date) ?? 0) + 1);
   const brutCollations = prixCollations(new Map([...parJour].map(([d, s]) => [d, s.size])), collationsParJour);

@@ -1,7 +1,7 @@
 // Collations Chef2Box : un catalogue court (nom modifiable par l'admin, comme
 // les plats), commandées jour par jour avec ou sans repas.
 // Prix d'une collation selon les repas du même jour :
-//   2 repas (midi + soir) → 65 DH · 1 repas → 75 DH · seule → 85 DH.
+//   avec 1 ou 2 repas le même jour → 65 DH · seule → 75 DH.
 // La livraison ne change pas : un jour avec seulement une collation est un
 // jour livré comme un autre ; les collations ne comptent pas pour les 10
 // repas de la livraison offerte.
@@ -33,7 +33,7 @@ export function lireCatalogue(v: unknown): Collation[] {
   return l.length ? l : COLLATIONS_DEFAUT;
 }
 
-export const PRIX_COLLATION = { avecDeuxRepas: 65, avecUnRepas: 75, seule: 85 };
+export const PRIX_COLLATION = { avecDeuxRepas: 65, avecUnRepas: 65, seule: 75 };
 
 // Prix d'une collation un jour où la personne a `repas` repas (0, 1 ou 2).
 export const prixCollation = (repas: number) =>

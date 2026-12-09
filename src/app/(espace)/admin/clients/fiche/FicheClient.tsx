@@ -828,7 +828,7 @@ export function FicheClient({
               </div>
               {!p?.partenaire && jours[4] >= DEBUT_COLLATIONS && catalogue.length > 0 && (
                 <div className="space-y-1.5">
-                  <p className="text-xs font-bold text-emerald-800">🥣 Collations (65 DH avec 2 repas · 75 avec 1 · 85 seule)</p>
+                  <p className="text-xs font-bold text-emerald-800">🥣 Collations (65 DH avec un repas · 75 DH seule)</p>
                   {catalogue.map((c) => (
                     <div key={c.id} className="grid grid-cols-[auto_repeat(5,minmax(0,1fr))] items-center gap-1.5 text-center text-xs">
                       <span className="max-w-[64px] truncate pr-1 text-left text-[11px] font-bold text-emerald-800" title={c.nom}>

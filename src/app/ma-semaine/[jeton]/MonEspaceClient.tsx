@@ -490,7 +490,7 @@ export function MonEspaceClient({
                 <li>Choisissez la semaine.</li>
                 <li>Touchez ☀️ Midi et/ou 🌙 Soir pour chaque jour où vous voulez un repas.</li>
                 {semaine.jours.some((j) => j.collations) && catalogue.length > 0 && (
-                  <li>Envie d&apos;un petit plus ? Ajoutez une 🥣 collation (65 DH avec midi + soir, 75 DH avec 1 repas, 85 DH seule).</li>
+                  <li>Envie d&apos;un petit plus ? Ajoutez une 🥣 collation (65 DH avec un repas le même jour, 75 DH seule).</li>
                 )}
                 <li>Vérifiez votre quartier de livraison : le prix s&apos;affiche en bas.</li>
                 <li>Touchez « Valider ma commande ». Modifiable jusqu&apos;à la veille 22 h.</li>
@@ -562,7 +562,7 @@ export function MonEspaceClient({
                         🥣 Collation{" "}
                         <span className="font-semibold">
                           ({prixCollation(SERVICES.filter((s) => coches.includes(`${j.date}|${s.cle}`)).length)} DH
-                          {SERVICES.filter((s) => coches.includes(`${j.date}|${s.cle}`)).length < 2 ? ", 65 DH avec midi + soir" : ""})
+                          {SERVICES.filter((s) => coches.includes(`${j.date}|${s.cle}`)).length === 0 ? ", 65 DH avec un repas" : ""})
                         </span>
                       </p>
                       <div className="grid grid-cols-2 gap-2">
