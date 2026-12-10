@@ -7,6 +7,7 @@ import { Logo } from "@/components/Logo";
 import { REPAS_LIVRAISON_OFFERTE, ZONES, debutAVenir, prixZone, encoreModifiable, lundiDe, prixDemande, zoneDuQuartier, type Conditions, type RepasChoisi, type Service } from "@/lib/ma-semaine";
 import type { Tarifs } from "@/lib/paiements";
 import { prixCollation, type Collation, type CollationChoisie } from "@/lib/collations";
+import type { Entreprise } from "@/lib/ticket-pdf";
 
 export interface SemaineOuverte {
   lundi: string;
@@ -45,9 +46,9 @@ const ONGLETS: { cle: Onglet; libelle: string }[] = [
   { cle: "bilan", libelle: "📊 Mon bilan" },
   { cle: "commander", libelle: "🛒 Commander" },
   { cle: "avenir", libelle: "📅 À venir" },
+  { cle: "historique", libelle: "🧾 Mes commandes" },
   { cle: "payer", libelle: "💳 À payer" },
   { cle: "fiche", libelle: "👤 Ma fiche" },
-  { cle: "historique", libelle: "🕘 Historique" },
 ];
 // Numéro WhatsApp : 9 à 15 chiffres (06…, +212…, +33…).
 const whatsappValide = (t: string) => {
@@ -78,6 +79,10 @@ export function MonEspaceClient({
   aujourdhui,
   connu,
   catalogue = [],
+  plats = {},
+  entreprise = null,
+  ficheId = "",
+  nom = "",
   fiche,
   semainesOuvertes,
   semainesCompte,
@@ -92,6 +97,10 @@ export function MonEspaceClient({
   aujourdhui: string;
   connu: boolean;
   catalogue?: Collation[]; // collations proposées
+  plats?: Record<string, { midi: string | null; soir: string | null }>; // plats de chaque jour
+  entreprise?: Entreprise | null; // mentions légales (facture)
+  ficheId?: string;
+  nom?: string;
   fiche: { allergies: string; refus: string; note: string; quartier: string; adresse: string; lien: string; telephone: string };
   semainesOuvertes: SemaineOuverte[];
   semainesCompte: SemaineCompte[];
@@ -243,7 +252,77 @@ export function MonEspaceClient({
     .filter((c, i, l) => c.date >= depuis && l.findIndex((x) => cleCol(x) === cleCol(c)) === i)
     .sort((a, b) => cleCol(a).localeCompare(cleCol(b)));
   const totalDu = aPayer.reduce((t, s) => t + (montantDe(s) - s.recu), 0);
-  const historique = semainesCompte.filter((s) => s.lundi < lundiActuel);
+  // Mes commandes : semaines passées (et en cours), la plus récente d'abord.
+  const historique = semainesCompte.filter((s) => s.lundi <= lundiActuel && s.repas.length + s.collations.length > 0);
+  const [semaineOuverte, setSemaineOuverte] = useState<string | null>(null);
+  const lignesDe = (s: SemaineCompte) => [
+    ...s.repas.map((r) => ({
+      date: r.date,
+      libelle: `${r.service === "dejeuner" ? "Midi" : "Soir"}${plats[r.date]?.[r.service === "dejeuner" ? "midi" : "soir"] ? ` · ${plats[r.date]![r.service === "dejeuner" ? "midi" : "soir"]}` : ""}`,
+      ordre: r.service === "dejeuner" ? 0 : 1,
+    })),
+    ...s.collations.map((c) => ({ date: c.date, libelle: `Collation · ${nomCollation(c.collation)}`, ordre: 2 })),
+  ].sort((a, b) => a.date.localeCompare(b.date) || a.ordre - b.ordre);
+
+  // Ticket PDF d'une semaine (partager → enregistrer / imprimer / envoyer).
+  async function ticket(s: SemaineCompte) {
+    setEnCours(`ticket-${s.lundi}`);
+    try {
+      const [{ jsPDF }, { genererTicketPdf }] = await Promise.all([import("jspdf"), import("@/lib/ticket-pdf")]);
+      const logo = await new Promise<{ data: string; ratio: number } | null>((ok) => {
+        const image = new Image();
+        image.onload = () => {
+          const canvas = document.createElement("canvas");
+          canvas.width = image.naturalWidth;
+          canvas.height = image.naturalHeight;
+          canvas.getContext("2d")?.drawImage(image, 0, 0);
+          ok({ data: canvas.toDataURL("image/png"), ratio: image.naturalWidth / image.naturalHeight });
+        };
+        image.onerror = () => ok(null);
+        image.src = "/logo-fiche.png";
+      });
+      const p = prixDemande(s.repas, zone, tarifs, conditions, s.collations);
+      const calcule = p.total ?? p.prixRepas;
+      const total = s.montant ?? calcule;
+      const blob = genererTicketPdf(jsPDF, {
+        numero: `C2B-${s.lundi.replace(/-/g, "")}-${ficheId.slice(0, 4).toUpperCase()}`,
+        client: nom || prenom,
+        telephone: form.telephone,
+        semaine: s.lundi,
+        lignes: lignesDe(s),
+        repas: { jours1: p.jours1, jours2: p.jours2, prix: p.brutRepas },
+        collations: { nombre: p.nbCollations, prix: p.brutCollations },
+        remise: p.remise,
+        remiseMontant: p.brut - p.prixRepas,
+        livraison: p.prixLivraison,
+        livraisonOfferte: !!conditions.livraisonOfferte || p.livraisonGratuite,
+        ajustement: s.montant != null ? s.montant - calcule : 0,
+        total,
+        recu: s.recu,
+        entreprise,
+        logo,
+      });
+      const fichier = new File([blob], `chef2box-${s.lundi}.pdf`, { type: "application/pdf" });
+      if (navigator.canShare?.({ files: [fichier] })) {
+        try {
+          await navigator.share({ files: [fichier], title: `Chef2Box · semaine du ${jourCourt(s.lundi)}` });
+          return;
+        } catch (e) {
+          if ((e as Error).name === "AbortError") return;
+        }
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fichier.name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 30_000);
+    } catch {
+      setMessage({ texte: "Ticket impossible pour l'instant, réessayez.", ok: false });
+    } finally {
+      setEnCours("");
+    }
+  }
 
   const champ = (nom: "allergies" | "refus" | "note", libelle: string, aide: string) => (
     <label className="block text-xs font-bold text-c2b-muted">
@@ -801,24 +880,47 @@ export function MonEspaceClient({
         </>
       )}
 
-      {/* ---- Historique ---- */}
+      {/* ---- Mes commandes (semaines passées et en cours) ---- */}
       {onglet === "historique" &&
         (historique.length === 0 ? (
-          <p className="carte p-5 text-center text-sm text-c2b-muted">Pas encore d&apos;historique.</p>
+          <p className="carte p-5 text-center text-sm text-c2b-muted">Pas encore de commande passée.</p>
         ) : (
           <ul className="space-y-2">
             {historique.map((s) => {
               const du = montantDe(s);
               const reste = Math.max(0, du - s.recu);
+              const ouverte = semaineOuverte === s.lundi;
               return (
-                <li key={s.lundi} className="carte flex items-baseline justify-between p-3 text-sm">
-                  <span>
-                    <strong className="text-c2b-green">Sem. du {jourCourt(s.lundi)}</strong>
-                    <span className="block text-xs text-c2b-muted">
-                      {s.repas.length} repas{s.collations.length ? ` · ${s.collations.length} collation${s.collations.length > 1 ? "s" : ""}` : ""} · {du} DH
+                <li key={s.lundi} className="carte p-3 text-sm">
+                  <button onClick={() => setSemaineOuverte(ouverte ? null : s.lundi)} className="flex w-full items-baseline justify-between gap-2 text-left">
+                    <span>
+                      <strong className="text-c2b-green">
+                        Sem. du {jourCourt(s.lundi)}
+                        {s.lundi === lundiActuel ? " · en cours" : ""}
+                      </strong>
+                      <span className="block text-xs text-c2b-muted">
+                        {s.repas.length} repas{s.collations.length ? ` · ${s.collations.length} collation${s.collations.length > 1 ? "s" : ""}` : ""} · {du} DH
+                      </span>
                     </span>
-                  </span>
-                  {reste === 0 ? <strong className="text-emerald-700">Payé ✓</strong> : <strong className="text-red-700">Reste {reste} DH</strong>}
+                    {reste === 0 ? <strong className="text-emerald-700">Payé ✓</strong> : <strong className="text-red-700">Reste {reste} DH</strong>}
+                  </button>
+                  {ouverte && (
+                    <div className="mt-2 space-y-2 border-t border-c2b-green/10 pt-2">
+                      <ul className="space-y-1">
+                        {lignesDe(s).map((l, i) => (
+                          <li key={i} className="flex gap-2 text-xs">
+                            <span className="w-20 flex-shrink-0 font-bold capitalize text-c2b-green">
+                              {new Date(`${l.date}T12:00:00Z`).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", timeZone: "UTC" })}
+                            </span>
+                            <span className="text-c2b-text">{l.libelle}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      <button onClick={() => ticket(s)} disabled={enCours === `ticket-${s.lundi}`} className="btn-secondary w-full py-2.5 text-sm">
+                        {enCours === `ticket-${s.lundi}` ? "Préparation…" : entreprise?.ice ? "🧾 Ma facture (PDF)" : "🧾 Mon ticket (PDF)"}
+                      </button>
+                    </div>
+                  )}
                 </li>
               );
             })}

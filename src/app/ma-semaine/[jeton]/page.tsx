@@ -6,6 +6,7 @@ import { encoreModifiable, lundiDe, type RepasChoisi, type Zone } from "@/lib/ma
 import { MonEspaceClient, type SemaineOuverte, type SemaineCompte } from "@/app/ma-semaine/[jeton]/MonEspaceClient";
 import { Logo } from "@/components/Logo";
 import { DEBUT_COLLATIONS, lireCatalogue, type CollationChoisie } from "@/lib/collations";
+import type { Entreprise } from "@/lib/ticket-pdf";
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
@@ -144,11 +145,11 @@ export default async function MonEspacePage({ params }: { params: Promise<{ jeto
   const finOuverte = decalerDate(lundis[lundis.length - 1], 4);
   const motif = fiche.nom.replace(/[%_\\]/g, "\\$&");
 
-  const [{ data: menu }, { data: repasPrevus }, { data: paiements }, { data: demandes }, { data: parametre }, { data: collationsPrevues }, { data: catalogue }] = await Promise.all([
+  const [{ data: menu }, { data: repasPrevus }, { data: paiements }, { data: demandes }, { data: parametre }, { data: collationsPrevues }, { data: catalogue }, { data: entreprise }] = await Promise.all([
     admin
       .from("application_cuisine_services")
       .select("date, repas_type, plat")
-      .gte("date", lundis[0])
+      .gte("date", debutHistorique)
       .lte("date", finOuverte)
       .returns<{ date: string; repas_type: "dejeuner" | "diner"; plat: string | null }[]>(),
     admin
@@ -182,7 +183,11 @@ export default async function MonEspacePage({ params }: { params: Promise<{ jeto
       .order("date")
       .returns<{ date: string; choix: string; quantite: number | null }[]>(),
     admin.from("application_parametres").select("valeur").eq("cle", "collations").maybeSingle<{ valeur: unknown }>(),
+    admin.from("application_parametres").select("valeur").eq("cle", "entreprise").maybeSingle<{ valeur: Entreprise }>(),
   ]);
+  // Plats de chaque jour (commandes passées et à venir), pour l'historique et les tickets.
+  const plats: Record<string, { midi: string | null; soir: string | null }> = {};
+  for (const m of menu ?? []) (plats[m.date] ??= { midi: null, soir: null })[m.repas_type === "dejeuner" ? "midi" : "soir"] = m.plat;
   const collations: CollationChoisie[] = (collationsPrevues ?? []).flatMap((c) =>
     Array.from({ length: Math.max(1, c.quantite ?? 1) }, () => ({ date: c.date, collation: c.choix }))
   );
@@ -229,6 +234,10 @@ export default async function MonEspacePage({ params }: { params: Promise<{ jeto
       aujourdhui={aujourdhui}
       connu={prevus.length > 0 || collations.length > 0}
       catalogue={lireCatalogue(catalogue?.valeur)}
+      plats={plats}
+      entreprise={entreprise?.valeur ?? null}
+      ficheId={fiche.id}
+      nom={fiche.nom.trim()}
       fiche={{
         allergies: fiche.allergies ?? "",
         refus: fiche.refus ?? "",
