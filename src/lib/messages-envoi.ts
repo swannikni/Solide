@@ -24,7 +24,7 @@ Bienvenue chez Chef2Box ! Voici ton espace personnel pour commander tes repas :
 
 🍽️ Le nouveau menu de la semaine du {semaine} t'attend directement sur ton lien.
 
-🆕 Nouveauté : les collations ! {collations}, à ajouter à ta commande directement dans ton lien (65 DH avec un repas, 75 DH seule).
+🆕 Nouveauté : les collations ! {collations}, à ajouter à ta commande directement dans ton lien.
 
 Comment commander :
 1. Ouvre ton lien et coche ☀️ midi et/ou 🌙 soir pour les jours que tu veux (même 1 seul repas pour tester).
@@ -38,7 +38,7 @@ Tu peux modifier jusqu'à la veille 22 h. Une question ? Réponds simplement à 
 
 Le menu de la semaine du {semaine} est en ligne 🍽️ Tu le retrouves directement sur ton lien perso, avec les plats du midi et du soir.
 
-🆕 Nouveauté : les collations ! {collations}, à ajouter à ta commande directement dans ton lien (65 DH avec un repas, 75 DH seule).
+🆕 Nouveauté : les collations ! {collations}, à ajouter à ta commande directement dans ton lien.
 
 Pour commander, c'est toujours au même endroit :
 👉 {lien}
@@ -53,7 +53,7 @@ Ici l'équipe Chef2Box : tu as fait ton bilan nutrition sur chef2box.com, merci 
 Ton espace personnel est prêt : ton bilan complet, le nouveau menu de la semaine du {semaine} et la commande en 1 minute.
 👉 {lien}
 
-🆕 Nouveauté : les collations ! {collations}, à ajouter à ta commande directement dans ton lien (65 DH avec un repas, 75 DH seule).
+🆕 Nouveauté : les collations ! {collations}, à ajouter à ta commande directement dans ton lien.
 
 Comment commander :
 1. Ouvre ton lien et coche ☀️ midi et/ou 🌙 soir pour les jours que tu veux (même 1 seul repas pour tester).
@@ -67,7 +67,7 @@ Une question ? Réponds simplement à ce message 🙂`,
 
 Le nouveau menu Chef2Box de la semaine du {semaine} est en ligne 🍽️
 
-🆕 Nouveauté : les collations ! {collations}, à ajouter à ta commande directement dans ton lien (65 DH avec un repas, 75 DH seule).
+🆕 Nouveauté : les collations ! {collations}, à ajouter à ta commande directement dans ton lien.
 
 Ton espace t'attend (ton bilan est toujours dedans) :
 👉 {lien}
@@ -98,10 +98,10 @@ export const ecrire = (cle: string, valeur: string) => {
 // Modèles en place sur ce téléphone (modifiés dans « Envoi du menu »).
 export function lireModeles(): Record<Public, string> {
   return {
-    client1: lire("c2b-envoi-modele-v4-client1") ?? MODELES_DEFAUT.client1,
-    client2: lire("c2b-envoi-modele-v4-client2") ?? MODELES_DEFAUT.client2,
-    prospect1: lire("c2b-envoi-modele-v4-prospect1") ?? MODELES_DEFAUT.prospect1,
-    prospect2: lire("c2b-envoi-modele-v4-prospect2") ?? MODELES_DEFAUT.prospect2,
+    client1: lire("c2b-envoi-modele-v5-client1") ?? MODELES_DEFAUT.client1,
+    client2: lire("c2b-envoi-modele-v5-client2") ?? MODELES_DEFAUT.client2,
+    prospect1: lire("c2b-envoi-modele-v5-prospect1") ?? MODELES_DEFAUT.prospect1,
+    prospect2: lire("c2b-envoi-modele-v5-prospect2") ?? MODELES_DEFAUT.prospect2,
   };
 }
 
