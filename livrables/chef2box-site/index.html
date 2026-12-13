@@ -754,13 +754,14 @@ footer { background: #0e1710; padding: 56px 80px 40px; }
 </div>
 
 <!-- BIEN MANGER : MENU + INSCRIPTION -->
-<div class="section-bg-cream" id="bien-manger">
+<div class="section-bg-cream" id="bien-manger" hidden>
 <div class="wrap">
   <span class="lbl">Gamme Bien manger</span>
-  <h2 class="ttl">Le menu de<br><em>la semaine.</em></h2>
+  <h2 class="ttl">Bien manger :<br><em>commander mes repas.</em></h2>
   <p class="sub">Créez votre espace en 30 secondes : vous arrivez directement sur votre page pour cocher vos repas, le prix s'affiche tout de suite.</p>
   <div class="bm-layout">
     <div class="bm-menu">
+      <p style="font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:10px">Le menu de la semaine</p>
       <img id="bm-menu-img" alt="Le menu Chef2Box de la semaine" style="display:none">
       <div id="bm-menu-vide" class="bm-menu-vide">Le menu de la semaine arrive bientôt. Créez votre espace pour le recevoir.</div>
     </div>
@@ -1785,6 +1786,16 @@ function toggleFaq(el) {
 // création de l'espace client sans questionnaire.
 (function () {
   var APPLI = 'https://chef2box-appli.netlify.app';
+  // Section réservée à la gamme Bien manger : ouverte seulement depuis
+  // « Je veux bien manger », « Commander mes repas » ou les formules.
+  var section = document.getElementById('bien-manger');
+  function ouvrirBienManger(e) {
+    if (e) e.preventDefault();
+    section.hidden = false;
+    section.scrollIntoView({ behavior: 'smooth' });
+  }
+  document.querySelectorAll('a[href="#bien-manger"]').forEach(function (a) { a.addEventListener('click', ouvrirBienManger); });
+  if (location.hash === '#bien-manger') ouvrirBienManger();
   // Lundi de la semaine affichée : le week-end, la semaine qui vient.
   var d = new Date();
   var j = d.getDay();
