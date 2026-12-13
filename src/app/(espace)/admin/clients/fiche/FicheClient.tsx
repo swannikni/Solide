@@ -32,6 +32,7 @@ export interface FichePersonne {
   vu_le: string | null;
   envoi_pause: boolean | null;
   created_at: string;
+  gamme?: "bien_manger" | "performance" | null; // inscrit « Bien manger » depuis le site
 }
 
 export interface RepasFiche {
@@ -575,6 +576,7 @@ export function FicheClient({
           <h1 className="titre truncate text-[28px]">{nom}</h1>
           <p className="text-[13px] text-c2b-muted">
             {p?.partenaire ? "Partenaire" : estClient ? "Client" : "Prospect"}
+            {p?.gamme === "bien_manger" && " · 🍽️ Bien manger"}
             {palier && ` · ${palier}`}
             {dernier && ` · dernier repas le ${jourCourt(dernier)}`}
             {!estClient && q && ` · ${SUIVIS.find((s) => s.cle === suivi)?.libelle ?? ""}`}

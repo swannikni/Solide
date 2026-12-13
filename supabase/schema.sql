@@ -1958,3 +1958,6 @@ insert into public.application_parametres (cle, valeur) values
   ('collations', '[{"id":"c1","nom":"Caramelized Banana Bowl"},{"id":"c2","nom":"Tropical Chia Bowl"}]'::jsonb)
 on conflict (cle) do nothing;
 -- application_renommer_personne : renomme aussi dans application_collations.
+
+-- Gamme de la personne : « bien_manger » (inscrite depuis le site, sans bilan, P2) ou « performance ».
+alter table public.application_personnes add column if not exists gamme text check (gamme in ('bien_manger','performance'));

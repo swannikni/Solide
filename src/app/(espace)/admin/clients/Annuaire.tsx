@@ -23,6 +23,7 @@ interface Entree {
   aRelancer: boolean;
   appli: boolean;
   partenaire: boolean;
+  bienManger: boolean;
   sansWhatsApp: boolean;
   suivi: string | null; // prospects : a_contacter, contacte, pas_interesse
   ouvert: boolean; // a ouvert son lien
@@ -46,6 +47,7 @@ const FILTRES: Record<Onglet, { cle: string; libelle: string; garde: (e: Entree)
     { cle: "relance", libelle: "À relancer", garde: (e) => e.aRelancer },
     { cle: "appli", libelle: "Avec l'appli", garde: (e) => e.appli },
     { cle: "partenaires", libelle: "Partenaires", garde: (e) => e.partenaire },
+    { cle: "bienManger", libelle: "🍽️ Bien manger", garde: (e) => e.bienManger },
     { cle: "sansWa", libelle: "Numéro à vérifier", garde: (e) => e.sansWhatsApp },
   ],
   prospects: [
@@ -53,6 +55,7 @@ const FILTRES: Record<Onglet, { cle: string; libelle: string; garde: (e: Entree)
     { cle: "a_contacter", libelle: "À contacter", garde: (e) => e.suivi === "a_contacter" },
     { cle: "contacte", libelle: "Contacté", garde: (e) => e.suivi === "contacte" },
     { cle: "ouverts", libelle: "Ont ouvert leur lien", garde: (e) => e.ouvert },
+    { cle: "bienManger", libelle: "🍽️ Bien manger", garde: (e) => e.bienManger },
     { cle: "pas_interesse", libelle: "Pas intéressé", garde: (e) => e.suivi === "pas_interesse" },
     { cle: "sansWa", libelle: "Numéro à vérifier", garde: (e) => e.sansWhatsApp && e.suivi !== "pas_interesse" },
   ],
@@ -130,7 +133,9 @@ export function Annuaire({
               : "Pas encore de repas"
           : q?.calories
             ? `${q.calories} kcal · questionnaire du ${dateCourte(q.created_at)}`
-            : "Lien envoyé, pas encore commandé",
+            : f.gamme === "bien_manger"
+              ? "Inscrit sur le site, pas encore commandé"
+              : "Lien envoyé, pas encore commandé",
         badge: f.partenaire
           ? { texte: "Partenaire", ton: "or" }
           : semaine
@@ -145,6 +150,7 @@ export function Annuaire({
         aRelancer,
         appli: !!compte,
         partenaire: !!f.partenaire,
+        bienManger: f.gamme === "bien_manger",
         sansWhatsApp: !f.partenaire && !numeroValide(f.telephone),
         suivi,
         ouvert: !!f.vu_le,
@@ -168,6 +174,7 @@ export function Annuaire({
         aRelancer: false,
         appli: true,
         partenaire: false,
+        bienManger: false,
         sansWhatsApp: !numeroValide(c.telephone),
         suivi: null,
         ouvert: false,
@@ -192,6 +199,7 @@ export function Annuaire({
         aRelancer: false,
         appli: false,
         partenaire: false,
+        bienManger: false,
         sansWhatsApp: !numeroValide(q.telephone),
         suivi: client ? null : q.suivi ?? "a_contacter",
         ouvert: false,
@@ -290,6 +298,7 @@ export function Annuaire({
               <span className="flex items-center gap-1.5">
                 <span className="truncate text-[15px] font-extrabold text-c2b-green">{e.nom}</span>
                 {e.palier && <span className="shrink-0 rounded-full bg-c2b-gold/15 px-1.5 text-[10px] font-bold text-[#8a6420]">{e.palier}</span>}
+                {e.bienManger && <span className="shrink-0 rounded-full bg-emerald-600/10 px-1.5 text-[10px] font-bold text-emerald-700">🍽️ Bien manger</span>}
               </span>
               <span className="block truncate text-xs text-c2b-muted">
                 {onglet === "tous" && (e.type === "client" ? "Client · " : "Prospect · ")}

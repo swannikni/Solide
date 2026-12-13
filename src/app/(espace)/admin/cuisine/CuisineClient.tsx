@@ -85,6 +85,7 @@ export interface FicheClient {
   livraison_offerte?: boolean;
   remise?: number; // % sur les repas
   partenaire?: boolean; // partenaire (ex. Sweat On) : toujours au planning, nombre de repas libre
+  gamme?: "bien_manger" | "performance" | null; // inscrit « Bien manger » depuis le site
 }
 
 // Semaine envoyée par un client depuis son lien « Ma semaine », à valider.
@@ -2008,6 +2009,9 @@ export function CuisineClient({
                     <button onClick={() => ouvrirModification(p)} className="min-w-0 flex-1 text-left" aria-label={`Modifier ${p.nom}`}>
                       <p className={`truncate text-sm font-bold ${mange(p) ? "text-c2b-green" : "text-c2b-muted"}`}>
                         {p.nom}
+                        {!p.clientId && fiches.get(cleNom(p.nom))?.gamme === "bien_manger" && (
+                          <span className="ml-1.5 rounded-full bg-emerald-600/10 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">🍽️ Bien manger</span>
+                        )}
                       </p>
                       {(() => {
                         const f = formuleDe(coche(p, date, "dejeuner"), coche(p, date, "diner"));

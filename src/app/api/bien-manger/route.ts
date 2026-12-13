@@ -89,7 +89,7 @@ export async function POST(request: Request) {
   for (const essai of [nom, `${nom} (site)`, `${nom} (site 2)`, `${nom} (site 3)`]) {
     const { data, error } = await admin
       .from("application_personnes")
-      .insert({ nom: essai.slice(0, 80), telephone: numero, quartier, zone, palier: "P2", jeton })
+      .insert({ nom: essai.slice(0, 80), telephone: numero, quartier, zone, palier: "P2", jeton, gamme: "bien_manger" })
       .select("id")
       .single<{ id: string }>();
     if (!error && data) {

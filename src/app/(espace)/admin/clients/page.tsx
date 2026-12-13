@@ -30,7 +30,7 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
   const [{ data: fiches }, { data: repas }] = await Promise.all([
     supabase
       .from("application_personnes")
-      .select("id, nom, telephone, adresse, palier, allergies, refus, note, client_id, jeton, livraison_offerte, remise, zone, complement, partenaire, vu_le")
+      .select("id, nom, telephone, adresse, palier, allergies, refus, note, client_id, jeton, livraison_offerte, remise, zone, complement, partenaire, vu_le, gamme")
       .order("nom")
       .limit(2000)
       .returns<Omit<FicheResume, "dernier">[]>(),

@@ -23,7 +23,7 @@ export default async function FichePage({ searchParams }: { searchParams: Promis
   const { f, q, c } = await searchParams;
 
   const colonnes =
-    "id, nom, telephone, adresse, complement, palier, allergies, refus, note, client_id, jeton, livraison_offerte, remise, zone, partenaire, vu_le, envoi_pause, created_at";
+    "id, nom, telephone, adresse, complement, palier, allergies, refus, note, client_id, jeton, livraison_offerte, remise, zone, partenaire, vu_le, envoi_pause, created_at, gamme";
   let personne: FichePersonne | null = null;
   let questionnaire: Questionnaire | null = null;
   let compte: Client | null = null;

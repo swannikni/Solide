@@ -129,6 +129,7 @@ export interface FicheResume {
   zone?: Zone | null; // zone de livraison
   complement?: string | null; // lien de position (Google Maps) donné par le client
   partenaire?: boolean; // partenaire (ex. Sweat On) : toujours dans la semaine, quantités libres
+  gamme?: "bien_manger" | "performance" | null; // inscrit depuis le site « Bien manger »
   dernier: string | null;
   vu_le?: string | null; // dernière ouverture de son lien
 }
