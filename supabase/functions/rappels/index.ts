@@ -12,8 +12,9 @@
 //   par l'appli avec le même en-tête x-cron-secret).
 // - type "modif" : un client a changé quelque chose depuis son espace
 //   (repas ajoutés/retirés, annulation, fiche) ; « texte » dit quoi.
-// - type "prospect" : quelqu'un a fait son bilan (questionnaire du site) ;
-//   prévient les admins, la notification ouvre sa fiche (« id » du questionnaire).
+// - type "prospect" : quelqu'un a fait son bilan (questionnaire du site) ou
+//   s'est inscrit « Bien manger » ; prévient les admins, la notification ouvre
+//   sa fiche (« id » du questionnaire ou « fiche »).
 // - type "test"  : le client connecté s'envoie une notification d'essai.
 //
 // Les clés VAPID et le secret des tâches sont dans le coffre (Vault).
@@ -50,12 +51,13 @@ Deno.serve(async (req) => {
   });
   const secret = async (nom: string) => (await admin.rpc("application_secret", { p_nom: nom })).data as string | null;
 
-  const { type, nom, repas, texte, id: idQuestionnaire } = (await req.json().catch(() => ({}))) as {
+  const { type, nom, repas, texte, id: idQuestionnaire, fiche: idFiche } = (await req.json().catch(() => ({}))) as {
     type?: string;
     nom?: string;
     repas?: number;
     texte?: string;
     id?: string;
+    fiche?: string;
   };
 
   // Qui a le droit d'appeler : la tâche planifiée (secret) ou, pour le test, un client connecté.
@@ -123,8 +125,13 @@ Deno.serve(async (req) => {
     const qui = typeof nom === "string" && nom.trim() ? nom.trim().slice(0, 80) : "Quelqu'un";
     const quoi = typeof texte === "string" && texte.trim() ? texte.trim().slice(0, 300) : "vient de faire son bilan.";
     const url =
-      typeof idQuestionnaire === "string" && /^[0-9a-f-]{36}$/i.test(idQuestionnaire) ? `/admin/clients/fiche?q=${idQuestionnaire}` : "/admin/clients";
-    for (const id of clients) messages.set(id, { title: `📊 Nouveau bilan : ${qui}`, body: quoi, url });
+      typeof idFiche === "string" && /^[0-9a-f-]{36}$/i.test(idFiche)
+        ? `/admin/clients/fiche?f=${idFiche}`
+        : typeof idQuestionnaire === "string" && /^[0-9a-f-]{36}$/i.test(idQuestionnaire)
+          ? `/admin/clients/fiche?q=${idQuestionnaire}`
+          : "/admin/clients";
+    const titre = typeof idFiche === "string" ? `🍽️ Bien manger : ${qui}` : `📊 Nouveau bilan : ${qui}`;
+    for (const id of clients) messages.set(id, { title: titre, body: quoi, url });
   } else if (type === "commande") {
     const qui = typeof nom === "string" && nom.trim() ? nom.trim().slice(0, 80) : "Un client";
     const n = typeof repas === "number" && repas > 0 ? ` (${repas} repas cette semaine)` : "";
