@@ -602,6 +602,41 @@ footer { background: #0e1710; padding: 56px 80px 40px; }
   .res-grid { grid-template-columns: 1fr; max-width: 100%; }
 }
 
+
+/* ---- Deux gammes : Bien manger / J'ai un objectif ---- */
+.gammes { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 48px; }
+.gamme { border-radius: 24px; padding: 40px 36px; display: flex; flex-direction: column; gap: 14px; }
+.gamme.bm { background: var(--cream); border: 2px solid var(--gold); }
+.gamme.obj { background: var(--green); color: var(--cream); }
+.gamme-tag { font-size: 11px; font-weight: 800; letter-spacing: 2.5px; text-transform: uppercase; color: var(--gold); }
+.gamme-t { font-family: 'DM Serif Display', serif; font-size: 34px; line-height: 1.1; }
+.gamme.bm .gamme-t { color: var(--green); }
+.gamme-d { font-size: 16px; line-height: 1.65; opacity: .85; }
+.gamme ul { list-style: none; display: grid; gap: 8px; font-size: 15px; }
+.gamme li::before { content: '✓  '; color: var(--gold); font-weight: 800; }
+.gamme .btn-primary, .gamme .btn-or { margin-top: auto; align-self: flex-start; }
+.btn-or { background: var(--gold); color: var(--green); border-radius: 100px; padding: 17px 34px; font-size: 15px; font-weight: 800; display: inline-block; transition: all .25s; }
+.btn-or:hover { background: var(--gold-light); transform: translateY(-2px); }
+.bm-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: start; margin-top: 40px; }
+.bm-menu img { width: 100%; border-radius: 20px; box-shadow: 0 18px 40px rgba(28,46,30,.18); }
+.bm-menu-vide { border: 2px dashed rgba(28,46,30,.2); border-radius: 20px; padding: 40px 28px; text-align: center; color: var(--muted); font-size: 15px; }
+.bm-form { background: #fff; border-radius: 24px; padding: 32px; box-shadow: 0 10px 30px rgba(28,46,30,.08); display: grid; gap: 14px; }
+.bm-form h3 { font-family: 'DM Serif Display', serif; font-size: 28px; color: var(--green); }
+.bm-form p { color: var(--muted); font-size: 14.5px; line-height: 1.6; }
+.bm-champ label { display: block; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.bm-champ input, .bm-champ select { width: 100%; border: 1.5px solid var(--cream-2); border-radius: 12px; padding: 13px 14px; font: 500 16px 'DM Sans', sans-serif; background: #fff; color: var(--text); }
+.bm-champ input:focus, .bm-champ select:focus { outline: none; border-color: var(--gold); }
+.bm-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.bm-erreur { display: none; background: #fdecea; color: #a12a1f; border-radius: 10px; padding: 11px 14px; font-size: 14px; font-weight: 600; }
+.bm-ok { display: none; background: #e7f3ea; color: #1f5f34; border-radius: 12px; padding: 16px; font-size: 15px; line-height: 1.6; font-weight: 600; }
+.bm-rassure { font-size: 13px !important; }
+@media (max-width: 900px) {
+  .gammes, .bm-layout { grid-template-columns: 1fr; }
+  .gamme { padding: 30px 24px; }
+  .gamme-t { font-size: 28px; }
+  .bm-form { padding: 24px 20px; }
+}
+
 @media print {
   nav, .strip, .how-bg, .founder-layout, .profiles, .repas-grid, .stats-bg, .formules, .temos, .faq-bg, .cta, footer, #questionnaire, .q-btn, .res-actions, .btn-secondary, p[style*="iPhone"] { display: none !important; }
   #bilan-result { display: block !important; }
@@ -628,19 +663,8 @@ footer { background: #0e1710; padding: 56px 80px 40px; }
       <path fill="#b58b42" d="M908.94,1303.31c10.68-1.1,18.41-3.5,23.2-7.18,17.31-22.1,34.8-37.56,53.21-45.3,3.13-1.29,5.34-2.4,8.47-3.69l.55-.55c14.92-5.34,31.12-8.47,47.14-7.74,19.15.55,39.04,4.05,59.29,10.68,20.99,6.63,41.8,13.81,63.34,21.54,21.54,7.74,43.64,14.92,67.03,21.55,22.65,5.89,46.03,9.58,70.52,9.58,19.7,0,38.85-4.23,56.71-11.97,18.04-7.73,34.07-18.6,47.32-31.67,13.81-13.81,23.2-30.01,29.83-48.43,1.84-4.79,2.95-9.58,3.68-14.37,2.95-13.81,2.95-28.72.55-43.64-1.29-7.18-5.34-12.52-11.97-16.21-6.63-3.5-16.76-3.5-30.57-.55-11.23,2.94-27.99,4.79-50.08,5.34-21.54.55-43.64,0-66.47-1.84-23.2-1.66-44.74-4.05-65.18-8.29-20.25-3.68-35.72-8.47-46.03-14.36-7.73-3.5-11.97-9.58-12.52-17.31,0-7.74,4.79-14.92,16.2-21.55,29.83-16.75,61.5-34.06,94.46-53.21,32.78-18.6,65.18-38.85,96.3-60.95,30.93-21.54,59.66-44.93,85.99-69.42,6.63-5.89,13.26-12.52,19.15-19.15,17.86-19.7,33.51-40.69,46.59-62.79,22.1-38.3,33.51-74.76,34.8-109.37,1.1-35.17-6.08-65.74-22.28-92.62-16.02-26.88-40.51-48.43-72.92-64.63-26.33-13.07-56.71-20.81-91.33-22.65-7.92-1.29-16.2-1.29-25.23-1.29-48.98-1.11-92.62,5.52-129.63,19.15-.74,0-1.29.55-1.84.55-37.75,14.36-69.42,32.41-95.75,55.06-25.59,22.83-46.03,47.88-59.66,75.31-13.81,28.18-21.54,55.61-22.83,81.94-1.66,26.33,3.13,50.82,14.36,72.92,10.86,22.83,28.72,39.4,52.66,51.37,14.36,7.18,29.28,10.86,45.48,10.31,15.47-.74,30.38-3.69,44.19-10.31,13.81-5.89,25.78-14.92,35.91-26.15,10.13-11.42,16.76-25.23,20.25-40.7,4.24-19.15-3.5-32.41-23.94-40.69-19.15-7.73-30.38-21.54-35.17-41.8-4.79-19.7-2.39-40.69,7.18-60.95,5.34-11.97,12.52-23.39,22.65-33.51,7.18-7.92,15.65-15.65,25.78-22.1,22.65-16.21,51.37-24.68,87.28-24.68,14.36,0,25.59,1.84,35.17,6.63,9.02,3.68,16.2,9.02,20.99,16.75,9.58,14.91,14.36,33.51,13.07,55.06-.55,20.81-5.34,43.08-13.63,65.18-8.47,21.54-16.76,38.85-25.78,52.48-.55.74-1.1,1.84-1.84,2.4-18.41,29.46-42.9,55.06-72.36,78.44-29.83,22.65-61.5,44.19-95.57,64.45-34.62,20.44-69.42,41.25-104.59,62.24-35.91,20.99-68.87,43.64-99.8,68.13-31.12,23.94-58.74,51.56-82.68,81.39-23.2,29.83-39.96,65.18-48.98,105.14-4.23,13.81-2.95,25.78,3.68,34.06,7.18,9.03,14.91,15.1,25.04,19.15,9.58,3.69,19.7,5.34,30.57,4.79Z"/>
     </svg>
   </a>
-      <path fill="#2f543d" d="M593.89,1026c-76.05,0-150.07,32.77-209.36,80.65l-1.1-43.09-193.71,7.74c3.5,98.14,2.39,194.45,2.39,292.4,0,190.21,10.13,380.24,11.23,571.55h193.71c35.35,0,69.42-8.29,101.09-18.41,137-39.04,249.32-123.92,249.32-277.49,0-55.61-19.15-111.77-59.11-151.36,47.14-41.8,89.67-95.01,114.16-154.67,14.91-35.35,23.2-72.37,23.2-110.67,0-29.28-5.89-55.61-17.31-78.26-35.91-76.6-125.58-118.4-214.52-118.4ZM393.55,1739.16l-2.39-80.65,32.78-16.21,1.29,2.4c31.12-14.36,63.9-26.88,99.25-26.88,19.15,0,29.28,1.84,29.28,23.94,0,70.53-106.98,92.07-160.2,97.41ZM385.81,1448.04v-48.98c39.41-67.02,124.84-180.08,210.47-180.08,12.52,0,25.04,2.39,36.46,8.47-8.47,99.8-165.17,182.84-246.93,220.59Z"/>
-      <path fill="#2f543d" d="M1458.4,1310.49c-19.89,19.7-43.64,35.91-69.97,47.87-14.91,6.63-31.12,11.42-46.77,13.81,31.85,44.75,40.69,118.95,40.69,163.15,0,48.98-9.57,99.25-31.12,144.73-26.15,56.71-55.61,79.54-119.5,79.54-127.42,0-160.2-132.21-160.2-235.69,0-79.55,41.8-140.49,104.59-170.32-12.52-4.23-25.04-8.29-37.01-12.52-20.99-7.73-41.25-14.92-60.95-20.99-13.81-4.78-26.33-7.18-38.3-7.18-7.73,0-15.65,1.29-23.94,4.79-2.95,1.84-11.97,7.18-25.78,23.94l-4.79,6.63-5.89,4.78c-17.31,14.36-38.85,22.1-65.18,23.94-2.95.55-5.34.55-8.47.55-18.41,43.64-27.99,92.07-27.99,143.99,0,217.65,109.38,431.79,352.62,431.79,49.16,0,98.14-8.47,143.63-27.62,138.65-60.4,201.44-250.42,201.44-390.36,0-95.01-25.04-200.34-79.55-278.05-9.58,19.7-22.1,37.75-37.56,53.22Z"/>
-      <path fill="#2f543d" d="M2256.44,1091.18l-188.37-44.37c-22.65,93.36-60.4,247.66-129.08,314.5-68.13-53.22-132.03-270.86-157.8-356.86l-185.42,54.87c39.59,134.05,91.51,311.56,184.13,417.44-76.42,106.43-111.22,239.19-122.45,368.82l193.16,18.6c8.29-106.43,35.17-218.2,108.64-300.14,71.26,31.12,118.4,219.49,135.16,291.12l188.37-47.14c-29.83-125.58-70.52-268.47-162.04-363.67,72.36-104.59,105.88-232.56,135.71-353.17Z"/>
-      <path fill="#2f543d" d="M527.41,758.09c-130.92-18.6-322.24-77.7-333.65-271.97-7.73-141.78,79.55-206.23,193.71-212.31,54.5-2.95,109.56,2.94,164.43,7.73l14.36-192.42c-63.34-5.34-126.13-11.97-188.92-8.47C156.2,92.62-13.02,245.08.79,497.35c16.76,292.96,266.63,417.98,494.95,452.05l31.67-191.31Z"/>
-      <polygon fill="#2f543d" points="852.6 102.75 659.62 105.88 643.97 301.25 849.1 316.35 852.6 102.75"/>
-      <path fill="#2f543d" d="M411.96,385.03l-80.1,4.79,15.65,192.42,85.44-4.79c73.65-4.05,148.97-7,222.43-11.23,0,91.52.55,183.59,3.5,275.65l193.16-10.87c-2.95-90.78-3.5-182.3-2.95-273.26l166.83-14.36,1.84,44.38c13.07-16.76,27.99-32.96,45.3-47.88,32.41-28.17,72.36-50.82,118.4-68.13,35.91-13.81,77.15-21.54,121.34-23.39l-6.44-121.35-95.2,6.63L1188.09,1.84l-193.16,10.68,13.26,337.88-596.23,34.62Z"/>
-      <path fill="#2f543d" d="M1563.54,874.64c13.07,0,26.33,0,39.41.55,80.83,3.68,160.2,9.58,241.03,13.26l9.02-193.16c-77.15-4.79-153.2-10.68-229.62-13.07,1.1,7.18,1.1,14.92,1.1,22.65-1.84,47.32-16.76,95.75-44.74,144.18-5.52,8.84-10.86,17.31-16.2,25.59Z"/>
-      <path fill="#2f543d" d="M1556.91,528.47l2.39-50.09c88.57-1.84,178.24-9.02,266.63-7.92l-.55-193.71c-83.04-1.1-165.54,5.52-248.76,7.92,4.79-27.62,10.86-55.61,15.1-82.67,48.98,4.23,99.25,4.23,147.68,6.07,52.48,2.4,103.3,13.81,155.41,17.31l8.29-193.16c-50.82-3.5-101.64-14.92-153.57-17.31-66.47-2.94-132.21-6.63-197.94-9.58-47.87-2.39-94.46-4.23-142.34-5.34l-7.18,163.88c-1.66,41.25-14.91,80.1-20.81,120.06-9.02,53.95-11.97,110.11-14.36,164.43,44.74,2.39,85.99,13.26,121.34,30.56,26.88,13.63,50.27,29.83,68.68,49.54Z"/>
-      <path fill="#2f543d" d="M2505.76,276.2l.55-193.16c-168.48-1.1-335.86-8.29-502.14-19.7l-16.76,191.87,15.47,1.29-30.38,623.48,192.42,8.47,15.1-290.56c52.48,7.18,105.14,9.58,158.36,16.2l25.04-192.05c-58-7.18-117.11-8.29-173.82-17.31l5.89-136.26c103.48,4.23,206.78,6.63,310.27,7.73Z"/>
-      <path fill="#b58b42" d="M908.94,1303.31c10.68-1.1,18.41-3.5,23.2-7.18,17.31-22.1,34.8-37.56,53.21-45.3,3.13-1.29,5.34-2.4,8.47-3.69l.55-.55c14.92-5.34,31.12-8.47,47.14-7.74,19.15.55,39.04,4.05,59.29,10.68,20.99,6.63,41.8,13.81,63.34,21.54,21.54,7.74,43.64,14.92,67.03,21.55,22.65,5.89,46.03,9.58,70.52,9.58,19.7,0,38.85-4.23,56.71-11.97,18.04-7.73,34.07-18.6,47.32-31.67,13.81-13.81,23.2-30.01,29.83-48.43,1.84-4.79,2.95-9.58,3.68-14.37,2.95-13.81,2.95-28.72.55-43.64-1.29-7.18-5.34-12.52-11.97-16.21-6.63-3.5-16.76-3.5-30.57-.55-11.23,2.94-27.99,4.79-50.08,5.34-21.54.55-43.64,0-66.47-1.84-23.2-1.66-44.74-4.05-65.18-8.29-20.25-3.68-35.72-8.47-46.03-14.36-7.73-3.5-11.97-9.58-12.52-17.31,0-7.74,4.79-14.92,16.2-21.55,29.83-16.75,61.5-34.06,94.46-53.21,32.78-18.6,65.18-38.85,96.3-60.95,30.93-21.54,59.66-44.93,85.99-69.42,6.63-5.89,13.26-12.52,19.15-19.15,17.86-19.7,33.51-40.69,46.59-62.79,22.1-38.3,33.51-74.76,34.8-109.37,1.1-35.17-6.08-65.74-22.28-92.62-16.02-26.88-40.51-48.43-72.92-64.63-26.33-13.07-56.71-20.81-91.33-22.65-7.92-1.29-16.2-1.29-25.23-1.29-48.98-1.11-92.62,5.52-129.63,19.15-.74,0-1.29.55-1.84.55-37.75,14.36-69.42,32.41-95.75,55.06-25.59,22.83-46.03,47.88-59.66,75.31-13.81,28.18-21.54,55.61-22.83,81.94-1.66,26.33,3.13,50.82,14.36,72.92,10.86,22.83,28.72,39.4,52.66,51.37,14.36,7.18,29.28,10.86,45.48,10.31,15.47-.74,30.38-3.69,44.19-10.31,13.81-5.89,25.78-14.92,35.91-26.15,10.13-11.42,16.76-25.23,20.25-40.7,4.24-19.15-3.5-32.41-23.94-40.69-19.15-7.73-30.38-21.54-35.17-41.8-4.79-19.7-2.39-40.69,7.18-60.95,5.34-11.97,12.52-23.39,22.65-33.51,7.18-7.92,15.65-15.65,25.78-22.1,22.65-16.21,51.37-24.68,87.28-24.68,14.36,0,25.59,1.84,35.17,6.63,9.02,3.68,16.2,9.02,20.99,16.75,9.58,14.91,14.36,33.51,13.07,55.06-.55,20.81-5.34,43.08-13.63,65.18-8.47,21.54-16.76,38.85-25.78,52.48-.55.74-1.1,1.84-1.84,2.4-18.41,29.46-42.9,55.06-72.36,78.44-29.83,22.65-61.5,44.19-95.57,64.45-34.62,20.44-69.42,41.25-104.59,62.24-35.91,20.99-68.87,43.64-99.8,68.13-31.12,23.94-58.74,51.56-82.68,81.39-23.2,29.83-39.96,65.18-48.98,105.14-4.23,13.81-2.95,25.78,3.68,34.06,7.18,9.03,14.91,15.1,25.04,19.15,9.58,3.69,19.7,5.34,30.57,4.79Z"/>
-    </svg>
-  </a>
   <div class="nav-links">
+    <a href="#bien-manger">Commander</a>
     <a href="#how">Comment ça marche</a>
     <a href="#repas">Nos repas</a>
     <a href="#formules">Formules</a>
@@ -653,16 +677,16 @@ footer { background: #0e1710; padding: 56px 80px 40px; }
   <div class="hero-left">
     <div class="hero-kicker"><span></span> Marrakech · Lundi au vendredi</div>
     <h1 class="hero-title">
-      Les repas calculés<br>à votre profil.
-      <em>Livrés chaque matin.</em>
+      Bien manger à Marrakech,<br>
+      <em>sans y penser.</em>
     </h1>
     <p class="hero-sub">
-      Pas un traiteur. Pas du meal prep générique.<br>
-      <strong>Des repas calculés au macro près</strong>, préparés chaque matin à Marrakech par notre chef, avec les exigences d'un athlète.
+      Des plats frais, gourmands et équilibrés, <strong>cuisinés chaque matin et livrés pour le déjeuner</strong>.<br>
+      Pour bien manger au quotidien, ou pour atteindre un objectif sportif avec des portions calculées.
     </p>
     <div class="hero-btns">
-      <a href="#questionnaire" onclick="ouvrirQuestionnaire(); return false;" class="btn-primary">Calculer mes besoins</a>
-      <a href="https://wa.me/212660831640" class="btn-secondary" target="_blank" data-stat="Parler à l'équipe (haut de page)">Parler à l'équipe</a>
+      <a href="#bien-manger" class="btn-primary" data-stat="Je veux bien manger (haut de page)">🍽️ Je veux bien manger</a>
+      <a href="#questionnaire" onclick="ouvrirQuestionnaire(); return false;" class="btn-secondary" data-stat="J'ai un objectif (haut de page)">💪 J'ai un objectif</a>
     </div>
   </div>
   <div class="hero-right">
@@ -690,9 +714,89 @@ footer { background: #0e1710; padding: 56px 80px 40px; }
 <!-- STRIP -->
 <div class="strip">
   <div class="strip-item"><strong>Préparé ce matin</strong></div>
-  <div class="strip-item"><strong>Calculé à vos macros</strong></div>
-  <div class="strip-item"><strong>Livré à Marrakech</strong></div>
+  <div class="strip-item"><strong>Bon et équilibré</strong></div>
+  <div class="strip-item"><strong>Livré pour le déjeuner</strong></div>
   <div class="strip-item"><strong>Sans engagement</strong></div>
+</div>
+
+
+<!-- DEUX GAMMES -->
+<div id="gammes">
+<div class="wrap">
+  <span class="lbl">Deux façons de manger Chef2Box</span>
+  <h2 class="ttl">Bien manger, ou viser<br><em>un objectif.</em></h2>
+  <p class="sub">Les mêmes plats, cuisinés chaque matin. À vous de choisir comment vous les prenez.</p>
+  <div class="gammes">
+    <div class="gamme bm">
+      <span class="gamme-tag">Gamme Bien manger</span>
+      <div class="gamme-t">Je veux bien manger</div>
+      <p class="gamme-d">Des plats gourmands et équilibrés pour la semaine, sans rien calculer. Vous choisissez vos jours, on cuisine et on livre.</p>
+      <ul>
+        <li>Aucun questionnaire, aucun chiffre</li>
+        <li>Un nouveau menu chaque semaine</li>
+        <li>Dès 1 repas, sans engagement</li>
+      </ul>
+      <a href="#bien-manger" class="btn-primary" data-stat="Gamme Bien manger">Commander mes repas</a>
+    </div>
+    <div class="gamme obj">
+      <span class="gamme-tag">Gamme Performance</span>
+      <div class="gamme-t">J'ai un objectif</div>
+      <p class="gamme-d">Perte de poids, prise de muscle, sport : votre bilan nutrition gratuit calcule vos besoins et la portion faite pour vous.</p>
+      <ul>
+        <li>Bilan gratuit en 3 minutes</li>
+        <li>3 tailles de portion (800 · 700 · 600 kcal)</li>
+        <li>Pensé par Swann, coach sportif</li>
+      </ul>
+      <a href="#questionnaire" onclick="ouvrirQuestionnaire(); return false;" class="btn-or" data-stat="Gamme Performance">Faire mon bilan</a>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- BIEN MANGER : MENU + INSCRIPTION -->
+<div class="section-bg-cream" id="bien-manger">
+<div class="wrap">
+  <span class="lbl">Gamme Bien manger</span>
+  <h2 class="ttl">Le menu de<br><em>la semaine.</em></h2>
+  <p class="sub">Créez votre espace en 30 secondes : vous arrivez directement sur votre page pour cocher vos repas, le prix s'affiche tout de suite.</p>
+  <div class="bm-layout">
+    <div class="bm-menu">
+      <img id="bm-menu-img" alt="Le menu Chef2Box de la semaine" style="display:none">
+      <div id="bm-menu-vide" class="bm-menu-vide">Le menu de la semaine arrive bientôt. Créez votre espace pour le recevoir.</div>
+    </div>
+    <form class="bm-form" id="bm-form" novalidate>
+      <h3>Commander mes repas</h3>
+      <p>Pas de compte à créer, rien à payer en ligne. Vous recevez votre lien personnel pour commander chaque semaine.</p>
+      <div class="bm-2">
+        <div class="bm-champ"><label for="bm-prenom">Prénom</label><input id="bm-prenom" autocomplete="given-name" maxlength="40" placeholder="ex. Sarah"></div>
+        <div class="bm-champ"><label for="bm-nom">Nom</label><input id="bm-nom" autocomplete="family-name" maxlength="40" placeholder="ex. Benali"></div>
+      </div>
+      <div class="bm-champ">
+        <label for="bm-tel">WhatsApp</label>
+        <div style="display:flex;gap:8px">
+          <select id="bm-pays" aria-label="Indicatif du pays" style="width:auto;flex:0 0 auto"><option value="+212">🇲🇦 +212</option><option value="+33">🇫🇷 +33</option><option value="+32">🇧🇪 +32</option><option value="+41">🇨🇭 +41</option><option value="+34">🇪🇸 +34</option><option value="+44">🇬🇧 +44</option><option value="+1">🇺🇸 +1</option><option value="+971">🇦🇪 +971</option></select>
+          <input id="bm-tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="06 12 34 56 78" style="flex:1;min-width:0">
+        </div>
+      </div>
+      <div class="bm-champ">
+        <label for="bm-quartier">Quartier de livraison</label>
+        <select id="bm-quartier">
+              <option value="">Choisir votre quartier…</option>
+              <optgroup label="Retrait gratuit"><option value="Retrait Sweat On (Victor Hugo)">Retrait Sweat On (Victor Hugo)</option></optgroup>
+              <optgroup label="Livraison 10 DH / jour"><option value="Guéliz">Guéliz</option><option value="Victor Hugo">Victor Hugo</option><option value="Route de Casa">Route de Casa</option><option value="Semlalia">Semlalia</option><option value="Sidi Abbad">Sidi Abbad</option><option value="Assif">Assif</option><option value="Izdihar">Izdihar</option><option value="Amerchich">Amerchich</option><option value="Majorelle">Majorelle</option></optgroup>
+              <optgroup label="Livraison 15 DH / jour"><option value="Targa">Targa</option><option value="Azzouzia">Azzouzia</option><option value="Sidi Ghanem">Sidi Ghanem</option><option value="Mabrouka">Mabrouka</option><option value="Hay Charaf">Hay Charaf</option><option value="Camp El Ghoul">Camp El Ghoul</option><option value="Massira 1 · 2 · 3">Massira 1 · 2 · 3</option><option value="Gare">Gare</option><option value="M Avenue">M Avenue</option><option value="Hivernage">Hivernage</option><option value="Médina">Médina</option><option value="Bab Doukkala">Bab Doukkala</option><option value="Mellah / Kasbah">Mellah / Kasbah</option><option value="Daoudiate">Daoudiate</option><option value="Palmeraie">Palmeraie</option><option value="Aïn Itti">Aïn Itti</option></optgroup>
+              <optgroup label="Livraison 20 DH / jour"><option value="Azli">Azli</option><option value="Ménara">Ménara</option><option value="Aéroport">Aéroport</option><option value="Bouakaz">Bouakaz</option><option value="M&#39;Hamid">M'Hamid</option><option value="Prestigia">Prestigia</option><option value="Chrifia">Chrifia</option><option value="Agdal">Agdal</option><option value="Sidi Youssef Ben Ali">Sidi Youssef Ben Ali</option><option value="Amelkis">Amelkis</option><option value="Al Maaden">Al Maaden</option></optgroup>
+              <optgroup label="Plus loin"><option value="Autre quartier">Autre quartier (sur devis)</option></optgroup>
+        </select>
+      </div>
+      <input id="bm-site" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+      <div class="bm-erreur" id="bm-erreur" role="alert"></div>
+      <div class="bm-ok" id="bm-ok" role="status"></div>
+      <button class="btn-primary" id="bm-envoyer" type="submit" data-stat="Inscription Bien manger">Créer mon espace et commander →</button>
+      <p class="bm-rassure">🔒 Paiement à la livraison ou par virement. Commande modifiable jusqu'à la veille 22 h. Sans engagement.</p>
+    </form>
+  </div>
+</div>
 </div>
 
 <!-- DIFFÉRENCIATION -->
@@ -732,22 +836,22 @@ footer { background: #0e1710; padding: 56px 80px 40px; }
   <div class="steps">
     <div class="step">
       <div class="step-n">01</div>
-      <div class="step-t">Calculez vos besoins</div>
-      <div class="step-d">Remplissez votre profil en 2 minutes — objectif, poids, activité. Votre bilan nutritionnel est généré instantanément.</div>
+      <div class="step-t">Créez votre espace</div>
+      <div class="step-d">En 30 secondes pour la gamme Bien manger, ou avec votre bilan gratuit si vous avez un objectif sportif.</div>
     </div>
     <div class="step">
       <div class="step-n">02</div>
-      <div class="step-t">Commandez via WhatsApp</div>
-      <div class="step-d">Choisissez vos repas parmi notre menu de la semaine. Envoyez votre commande directement sur WhatsApp.</div>
+      <div class="step-t">Cochez vos repas</div>
+      <div class="step-d">Sur votre lien personnel : le menu de la semaine, midi et/ou soir, le prix s'affiche. Modifiable jusqu'à la veille 22 h.</div>
     </div>
     <div class="step">
       <div class="step-n">03</div>
       <div class="step-t">Préparé chaque matin</div>
-      <div class="step-d">Vos repas sont cuisinés chaque matin avec des ingrédients frais, dans le respect de vos macros.</div>
+      <div class="step-d">Vos repas sont cuisinés chaque matin avec des ingrédients frais, à la portion qui vous convient.</div>
     </div>
     <div class="step">
       <div class="step-n">04</div>
-      <div class="step-t">Livré à votre porte</div>
+      <div class="step-t">Livré pour le déjeuner</div>
       <div class="step-d">Du lundi au vendredi, à domicile, sur votre lieu de travail ou dans votre salle de sport.</div>
     </div>
   </div>
@@ -927,10 +1031,10 @@ footer { background: #0e1710; padding: 56px 80px 40px; }
         <li>5 repas par semaine</li>
         <li>Livraison lundi au vendredi</li>
         <li>Frais de livraison selon votre zone</li>
-        <li>Adapté à votre profil</li>
+        <li>Portion adaptée (3 tailles)</li>
         <li>Sans engagement</li>
       </ul>
-      <a href="https://wa.me/212660831640?text=Je%20souhaite%20commander%20la%20formule%20Déjeuner" class="btn-block dark" target="_blank" data-stat="Formule Déjeuner">Démarrer ma semaine</a>
+      <a href="#bien-manger" class="btn-block dark" data-stat="Formule Déjeuner">Démarrer ma semaine</a>
     </div>
     <div class="formule feat">
       <span class="f-badge">Le plus populaire</span>
@@ -941,17 +1045,17 @@ footer { background: #0e1710; padding: 56px 80px 40px; }
         <li>10 repas par semaine</li>
         <li>Livraison lundi au vendredi</li>
         <li><strong>Livraison offerte*</strong></li>
-        <li>Adapté à votre profil</li>
+        <li>Portion adaptée (3 tailles)</li>
         <li>Sans engagement</li>
       </ul>
-      <a href="https://wa.me/212660831640?text=Je%20souhaite%20commander%20la%20formule%20Déjeuner%20%2B%20Dîner" class="btn-block light" target="_blank" data-stat="Formule Déjeuner + Dîner">Démarrer ma semaine</a>
+      <a href="#bien-manger" class="btn-block light" data-stat="Formule Déjeuner + Dîner">Démarrer ma semaine</a>
       <p class="f-note">* Dans notre zone de livraison à Marrakech.</p>
     </div>
   </div>
   <div class="f-flex">
     <div class="f-flex-titre">Juste un repas ? C'est possible.</div>
-    <p>Pas besoin de prendre la semaine : commandez <strong>dès 1 repas</strong>, seulement les jours qui vous arrangent, midi, soir ou les deux. Contactez-nous sur WhatsApp, on s'occupe du reste.</p>
-    <a href="https://wa.me/212660831640?text=Bonjour%2C%20je%20voudrais%20commander%20un%20repas" class="f-flex-lien" target="_blank" data-stat="Formule 1 repas">Nous contacter →</a>
+    <p>Pas besoin de prendre la semaine : commandez <strong>dès 1 repas</strong>, seulement les jours qui vous arrangent, midi, soir ou les deux. Et en nouveauté, des <strong>collations</strong> à ajouter à vos repas.</p>
+    <a href="#bien-manger" class="f-flex-lien" data-stat="Formule 1 repas">Commander →</a>
   </div>
 </div>
 </div>
@@ -1035,7 +1139,7 @@ HA
 <div class="wrap">
   <!-- EN-TÊTE ACCORDÉON (toujours visible) -->
   <span class="lbl" style="color:var(--gold)">Calculer mes besoins</span>
-  <h2 class="ttl" style="color:var(--cream)">Votre bilan nutritionnel<br><em>en 3 minutes.</em></h2>
+  <h2 class="ttl" style="color:var(--cream)">J'ai un objectif : mon bilan<br><em>en 3 minutes.</em></h2>
   <p class="sub" style="color:rgba(245,240,232,0.6);margin-bottom:32px">Remplissez votre profil complet et obtenez instantanément vos besoins en calories et macros.</p>
   <button id="q-toggle-btn" class="q-btn" type="button" onclick="toggleQuestionnaire()" style="margin-bottom:32px">
     Commencer mon bilan →
@@ -1674,6 +1778,74 @@ function ouvrirQuestionnaire() {
 function toggleFaq(el) {
   el.closest('.faq-item').classList.toggle('open');
 }
+</script>
+
+<script>
+// Gamme « Bien manger » : menu de la semaine (image publiée dans l'appli) et
+// création de l'espace client sans questionnaire.
+(function () {
+  var APPLI = 'https://chef2box-appli.netlify.app';
+  // Lundi de la semaine affichée : le week-end, la semaine qui vient.
+  var d = new Date();
+  var j = d.getDay();
+  d.setDate(d.getDate() + (j === 0 ? 1 : j === 6 ? 2 : 1 - j));
+  var lundi = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  var img = document.getElementById('bm-menu-img');
+  img.onload = function () { img.style.display = 'block'; document.getElementById('bm-menu-vide').style.display = 'none'; };
+  img.src = APPLI + '/api/menu-image/' + lundi;
+
+  var LONGUEURS = { '+212': [9], '+33': [9], '+32': [8, 9], '+41': [9], '+34': [9], '+44': [10], '+1': [10], '+971': [8, 9] };
+  var form = document.getElementById('bm-form');
+  var erreur = document.getElementById('bm-erreur');
+  var ok = document.getElementById('bm-ok');
+  var bouton = document.getElementById('bm-envoyer');
+  function montrer(el, t) { el.textContent = t; el.style.display = 'block'; }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    erreur.style.display = 'none';
+    var prenom = document.getElementById('bm-prenom').value.trim();
+    var nom = document.getElementById('bm-nom').value.trim();
+    var pays = document.getElementById('bm-pays').value;
+    var brut = document.getElementById('bm-tel').value.trim();
+    var quartier = document.getElementById('bm-quartier').value;
+    if (!prenom || !nom) return montrer(erreur, 'Indiquez votre prénom et votre nom.');
+    var chiffres = brut.replace(/[^0-9]/g, '');
+    var tel;
+    if (brut.charAt(0) === '+' || chiffres.indexOf('00') === 0) {
+      tel = '+' + chiffres.replace(/^00/, '');
+      if (tel.length < 11 || tel.length > 16) return montrer(erreur, 'Numéro WhatsApp incomplet.');
+    } else {
+      var local = chiffres.replace(/^0/, '');
+      if ((LONGUEURS[pays] || [8, 9, 10]).indexOf(local.length) < 0) return montrer(erreur, 'Numéro WhatsApp incomplet : choisissez l\'indicatif et tapez le numéro complet.');
+      tel = pays + local;
+    }
+    if (!quartier) return montrer(erreur, 'Choisissez votre quartier de livraison.');
+    bouton.disabled = true;
+    bouton.textContent = 'Création de votre espace…';
+    fetch(APPLI + '/api/bien-manger', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prenom: prenom, nom: nom, telephone: tel, quartier: quartier, site: document.getElementById('bm-site').value })
+    })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        if (!res.ok) throw new Error(res.j.erreur || 'Inscription impossible, réessayez.');
+        if (res.j.lien) {
+          montrer(ok, 'Votre espace est prêt ✓ On vous y emmène pour choisir vos repas…');
+          setTimeout(function () { window.location.href = res.j.lien; }, 900);
+        } else {
+          form.querySelectorAll('input, select').forEach(function (x) { x.disabled = true; });
+          bouton.style.display = 'none';
+          montrer(ok, 'Vous avez déjà un espace Chef2Box ✓ On vous renvoie votre lien personnel sur WhatsApp très vite.');
+        }
+      })
+      .catch(function (err) {
+        bouton.disabled = false;
+        bouton.textContent = 'Créer mon espace et commander →';
+        montrer(erreur, err.message || 'Pas de connexion, réessayez.');
+      });
+  });
+})();
 </script>
 </body>
 </html>
