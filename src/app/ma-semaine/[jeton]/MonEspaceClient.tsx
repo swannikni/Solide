@@ -933,6 +933,12 @@ export function MonEspaceClient({
           Écrivez-nous sur WhatsApp
         </a>
       </p>
+      <p className="text-center text-[11px] text-c2b-muted">
+        Vous aimez Chef2Box ?{" "}
+        <a href="https://share.google/TgNZLqF7SUoFFSOIm" target="_blank" rel="noopener noreferrer" className="font-semibold text-c2b-gold">
+          ⭐ Laissez-nous un avis Google
+        </a>
+      </p>
     </main>
   );
 }
