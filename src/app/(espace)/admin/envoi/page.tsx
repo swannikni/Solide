@@ -3,6 +3,7 @@ import { EnvoiClient, type Destinataire } from "@/app/(espace)/admin/envoi/Envoi
 import { dateDuJour, decalerDate } from "@/lib/dates";
 import { lundiDe } from "@/lib/ma-semaine";
 import type { Palier } from "@/lib/types";
+import { lireCatalogue } from "@/lib/collations";
 import { toutLire } from "@/lib/tout-lire";
 
 export const dynamic = "force-dynamic";
@@ -227,6 +228,7 @@ export default async function EnvoiPage() {
   }
   destinataires.sort((a, b) => (a.type === b.type ? a.nom.localeCompare(b.nom, "fr") : a.type === "client" ? -1 : 1));
 
+  const { data: catalogue } = await supabase.from("application_parametres").select("valeur").eq("cle", "collations").maybeSingle<{ valeur: unknown }>();
   const menus: Record<string, Record<string, { dejeuner: string; diner: string }>> = {};
   for (const s of services ?? []) {
     const l = lundiDe(s.date);
@@ -241,6 +243,7 @@ export default async function EnvoiPage() {
         destinatairesInitiaux={destinataires}
         imagesInitiales={(images ?? []).map((i) => i.cle.replace("menu_image:", ""))}
         envoyesInitiaux={envoyes}
+        collations={lireCatalogue(catalogue?.valeur).map((c) => c.nom)}
       />
     </div>
   );

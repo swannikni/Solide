@@ -227,6 +227,7 @@ export function FicheClient({
       semaine: new Date(`${envoi.semaine}T12:00:00Z`).toLocaleDateString("fr-FR", { day: "numeric", month: "long", timeZone: "UTC" }),
       menu: envoi.menu,
       lien: l,
+      collations: catalogue.map((c) => c.nom),
     });
     window.open(wa ? `https://wa.me/${wa}?text=${encodeURIComponent(texte)}` : `https://wa.me/?text=${encodeURIComponent(texte)}`, "_blank");
     // Noté comme dans « Envoi du menu » : l'étape avance, le prospect passe « contacté ».

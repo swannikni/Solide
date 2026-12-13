@@ -49,12 +49,14 @@ export function EnvoiClient({
   destinatairesInitiaux,
   imagesInitiales = [],
   envoyesInitiaux = {},
+  collations = [],
 }: {
   semaines: string[];
   menus: Record<string, Record<string, { dejeuner: string; diner: string }>>;
   destinatairesInitiaux: Destinataire[];
   imagesInitiales?: string[]; // semaines dont l'image du menu est déposée
   envoyesInitiaux?: Record<string, string[]>; // par semaine : « f:<fiche> » déjà prévenus
+  collations?: string[]; // noms des collations (message « nouveauté »)
 }) {
   const supabase = createClient();
   const [semaine, setSemaine] = useState(semaines[0]);
@@ -161,6 +163,7 @@ export function EnvoiClient({
       semaine: dateLongue(semaine),
       menu: lignesMenu.join("\n"),
       lien: d.jeton ? lienPerso(d.jeton) : "https://chef2box.com",
+      collations,
     }) +
     (d.autres ?? []).map((a) => `\n\nLien de ${a.nom.split(/\s+/)[0]} : ${lienPerso(a.jeton)}`).join("");
 
@@ -404,7 +407,7 @@ export function EnvoiClient({
               value={modeles[modeleVu]}
               onChange={(e) => {
                 setModeles((m) => ({ ...m, [modeleVu]: e.target.value }));
-                ecrire(`c2b-envoi-modele-v3-${modeleVu}`, e.target.value);
+                ecrire(`c2b-envoi-modele-v4-${modeleVu}`, e.target.value);
               }}
               rows={13}
               className="champ py-2 text-sm"
@@ -417,7 +420,7 @@ export function EnvoiClient({
             <button
               onClick={() => {
                 setModeles((m) => ({ ...m, [modeleVu]: MODELES_DEFAUT[modeleVu] }));
-                ecrire(`c2b-envoi-modele-v3-${modeleVu}`, MODELES_DEFAUT[modeleVu]);
+                ecrire(`c2b-envoi-modele-v4-${modeleVu}`, MODELES_DEFAUT[modeleVu]);
               }}
               className="text-xs font-semibold text-c2b-muted underline"
             >

@@ -1,6 +1,7 @@
 // Messages WhatsApp de Chef2Box (Envoi du menu et fiche d'une personne) :
 // les mêmes modèles partout, modifiables dans « Envoi du menu ».
 import type { Palier } from "@/lib/types";
+import { COLLATIONS_DEFAUT } from "@/lib/collations";
 
 // Règle : nouveau (jamais commandé, ou ne connaît pas encore son lien) →
 // message rassurant avec le lien, le nouveau menu et l'explication ;
@@ -23,6 +24,8 @@ Bienvenue chez Chef2Box ! Voici ton espace personnel pour commander tes repas :
 
 🍽️ Le nouveau menu de la semaine du {semaine} t'attend directement sur ton lien.
 
+🆕 Nouveauté : les collations ! {collations}, à ajouter à ta commande directement dans ton lien (65 DH avec un repas, 75 DH seule).
+
 Comment commander :
 1. Ouvre ton lien et coche ☀️ midi et/ou 🌙 soir pour les jours que tu veux (même 1 seul repas pour tester).
 2. Indique ton quartier : le prix s'affiche en bas.
@@ -34,6 +37,8 @@ Tu peux modifier jusqu'à la veille 22 h. Une question ? Réponds simplement à 
   client2: `Bonjour {prenom} 👋
 
 Le menu de la semaine du {semaine} est en ligne 🍽️ Tu le retrouves directement sur ton lien perso, avec les plats du midi et du soir.
+
+🆕 Nouveauté : les collations ! {collations}, à ajouter à ta commande directement dans ton lien (65 DH avec un repas, 75 DH seule).
 
 Pour commander, c'est toujours au même endroit :
 👉 {lien}
@@ -48,6 +53,8 @@ Ici l'équipe Chef2Box : tu as fait ton bilan nutrition sur chef2box.com, merci 
 Ton espace personnel est prêt : ton bilan complet, le nouveau menu de la semaine du {semaine} et la commande en 1 minute.
 👉 {lien}
 
+🆕 Nouveauté : les collations ! {collations}, à ajouter à ta commande directement dans ton lien (65 DH avec un repas, 75 DH seule).
+
 Comment commander :
 1. Ouvre ton lien et coche ☀️ midi et/ou 🌙 soir pour les jours que tu veux (même 1 seul repas pour tester).
 2. Indique ton quartier : le prix s'affiche en bas.
@@ -59,6 +66,8 @@ Une question ? Réponds simplement à ce message 🙂`,
   prospect2: `Bonjour {prenom} 👋
 
 Le nouveau menu Chef2Box de la semaine du {semaine} est en ligne 🍽️
+
+🆕 Nouveauté : les collations ! {collations}, à ajouter à ta commande directement dans ton lien (65 DH avec un repas, 75 DH seule).
 
 Ton espace t'attend (ton bilan est toujours dedans) :
 👉 {lien}
@@ -89,10 +98,10 @@ export const ecrire = (cle: string, valeur: string) => {
 // Modèles en place sur ce téléphone (modifiés dans « Envoi du menu »).
 export function lireModeles(): Record<Public, string> {
   return {
-    client1: lire("c2b-envoi-modele-v3-client1") ?? MODELES_DEFAUT.client1,
-    client2: lire("c2b-envoi-modele-v3-client2") ?? MODELES_DEFAUT.client2,
-    prospect1: lire("c2b-envoi-modele-v3-prospect1") ?? MODELES_DEFAUT.prospect1,
-    prospect2: lire("c2b-envoi-modele-v3-prospect2") ?? MODELES_DEFAUT.prospect2,
+    client1: lire("c2b-envoi-modele-v4-client1") ?? MODELES_DEFAUT.client1,
+    client2: lire("c2b-envoi-modele-v4-client2") ?? MODELES_DEFAUT.client2,
+    prospect1: lire("c2b-envoi-modele-v4-prospect1") ?? MODELES_DEFAUT.prospect1,
+    prospect2: lire("c2b-envoi-modele-v4-prospect2") ?? MODELES_DEFAUT.prospect2,
   };
 }
 
@@ -102,14 +111,24 @@ export const MESSAGES_PROSPECT = 2;
 // Message prêt à envoyer : prénom, bilan (ligne retirée s'il n'y en a pas), semaine, menu, lien.
 export function composerMessage(
   modele: string,
-  v: { prenom: string; bilan?: { calories: number; palier: Palier | null } | null; semaine: string; menu: string; lien: string }
+  v: {
+    prenom: string;
+    bilan?: { calories: number; palier: Palier | null } | null;
+    semaine: string;
+    menu: string;
+    lien: string;
+    collations?: string[]; // noms des collations du moment
+  }
 ) {
+  const noms = v.collations?.length ? v.collations : COLLATIONS_DEFAUT.map((c) => c.nom);
+  const collations = noms.length > 1 ? `${noms.slice(0, -1).join(", ")} et ${noms[noms.length - 1]}` : noms[0];
   return modele
     .replace(/^.*\{bilan\}.*\n?\n?/m, (ligne) => (v.bilan ? ligne.replace("{bilan}", apercuBilan(v.bilan)) : ""))
     .replaceAll("{prenom}", v.prenom)
     .replaceAll("{semaine}", v.semaine)
     .replaceAll("{menu}", v.menu || "(menu bientôt en ligne)")
     .replaceAll("{lien}", v.lien)
+    .replaceAll("{collations}", collations)
     // Heure limite passée à 22 h : corrige aussi les messages modifiés avant.
     .replaceAll("veille 20 h", "veille 22 h");
 }
