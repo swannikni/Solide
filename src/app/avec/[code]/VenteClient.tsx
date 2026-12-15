@@ -75,7 +75,9 @@ export default function VenteClient({ ambassadeur, lundiMenu, tarifs }: Props) {
           </button>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo-fiche.png" alt="Chef2Box" className="h-10 w-auto" />
-          <span className="w-14" />
+          <a href={`https://wa.me/212660831640?text=${encodeURIComponent("Bonjour, j'ai une question sur Chef2Box.")}`} className="text-[14px] font-semibold text-c2b-green underline">
+            Aide
+          </a>
         </header>
         {gamme === "bien_manger" ? (
           <BienManger ambassadeur={ambassadeur} lundiMenu={lundiMenu} prix1={prix1} prix2={prix2} />
@@ -192,16 +194,42 @@ function verifierContact(v: { prenom: string; nom: string; indicatif: string; te
   return { numero };
 }
 
-function Fin({ titre, texte, lien }: { titre: string; texte: string; lien?: string }) {
+const WHATSAPP = "212660831640";
+const whatsapp = (texte: string) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texte)}`;
+
+// Boutons de fin : commander (lien perso, ou lien demandé sur WhatsApp si
+// le numéro est déjà connu) et parler à l'équipe.
+function Actions({ lien, prenom, gamme }: { lien?: string; prenom: string; gamme: string }) {
+  return (
+    <div className="mt-6 space-y-3">
+      {lien ? (
+        <a href={lien} className="btn-gold w-full py-4 text-base">
+          Choisir mes repas →
+        </a>
+      ) : (
+        <a
+          href={whatsapp(`Bonjour, c'est ${prenom}. Je viens de m'inscrire (${gamme}) et je veux mon lien pour commander mes repas.`)}
+          className="btn-gold w-full py-4 text-base"
+        >
+          Recevoir mon lien pour commander →
+        </a>
+      )}
+      <a
+        href={whatsapp(`Bonjour, c'est ${prenom}. J'ai une question sur Chef2Box.`)}
+        className="flex w-full items-center justify-center rounded-full border-2 border-white/30 py-3.5 text-[15px] font-semibold text-white"
+      >
+        Parler à l&apos;équipe sur WhatsApp
+      </a>
+    </div>
+  );
+}
+
+function Fin({ titre, texte, lien, prenom, gamme }: { titre: string; texte: string; lien?: string; prenom: string; gamme: string }) {
   return (
     <div className="rounded-3xl bg-c2b-green p-7 text-center text-white">
       <h3 className="mt-3 font-serif text-[28px] leading-tight">{titre}</h3>
       <p className="mt-2 text-[15px] text-white/80">{texte}</p>
-      {lien && (
-        <a href={lien} className="btn-gold mt-6 w-full py-4 text-base">
-          Choisir mes repas →
-        </a>
-      )}
+      <Actions lien={lien} prenom={prenom} gamme={gamme} />
     </div>
   );
 }
@@ -228,7 +256,6 @@ function BienManger({ ambassadeur, lundiMenu, prix1, prix2 }: { ambassadeur: Pro
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.erreur || "Inscription impossible, réessaie.");
       setFin({ lien: d.lien, existe: d.existe });
-      if (d.lien) setTimeout(() => (window.location.href = d.lien), 1800);
     } catch (err) {
       setErreur(err instanceof Error ? err.message : "Inscription impossible, réessaie.");
     } finally {
@@ -276,8 +303,10 @@ function BienManger({ ambassadeur, lundiMenu, prix1, prix2 }: { ambassadeur: Pro
         {fin ? (
           <Fin
             titre={fin.existe ? "Tu as déjà ton espace !" : `C'est parti, ${v.prenom.trim()} !`}
-            texte={fin.existe ? "On t'envoie ton lien sur WhatsApp dans un instant." : "Ton espace est prêt, on t'y emmène…"}
+            texte={fin.existe ? "Ton numéro est déjà chez nous : demande ton lien sur WhatsApp, on te le renvoie tout de suite." : "Ton espace est prêt : choisis tes repas."}
             lien={fin.lien}
+            prenom={v.prenom.trim()}
+            gamme="Bien manger"
           />
         ) : (
           <form onSubmit={envoyer} className="rounded-3xl bg-c2b-green p-6 text-white">
@@ -446,14 +475,10 @@ function Objectif({ ambassadeur, lundiMenu }: { ambassadeur: Props["ambassadeur"
             )}
             <p className="mt-5 text-[15px] text-white/80">
               {fin.existe
-                ? "Tu as déjà ton espace : on t'envoie ton lien sur WhatsApp dans un instant, avec tes repas adaptés."
+                ? "Ton numéro est déjà chez nous : demande ton lien sur WhatsApp, on te le renvoie avec tes repas adaptés."
                 : "Tes repas sont adaptés à ton bilan. Il ne te reste qu'à les choisir."}
             </p>
-            {fin.lien && (
-              <a href={fin.lien} className="btn-gold mt-6 w-full py-4 text-base">
-                Choisir mes repas →
-              </a>
-            )}
+            <Actions lien={fin.lien} prenom={v.prenom.trim()} gamme="bilan objectif" />
           </div>
           <div>
             <h3 className="mb-3 font-serif text-2xl text-c2b-green">Le menu de la semaine</h3>
