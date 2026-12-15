@@ -5,6 +5,7 @@ import { entetesCors } from "@/lib/cors-site";
 import { nouveauJeton, zoneDuQuartier } from "@/lib/ma-semaine";
 import { numeroValide } from "@/lib/telephone";
 import { ambassadeurActif } from "@/lib/ambassadeurs";
+import { lienDeLaFiche, memePersonne } from "@/lib/fiche-connue";
 
 // Gamme « Bien manger » du site chef2box.com : sans questionnaire, la
 // personne crée son espace (prénom, nom, WhatsApp, quartier) et arrive
@@ -85,6 +86,14 @@ export async function POST(request: Request) {
     .returns<{ id: string; nom: string; telephone: string | null; jeton: string | null }[]>();
   const existant = (candidats ?? []).find((c) => (c.telephone ?? "").replace(/\D/g, "").endsWith(chiffres.slice(-9)));
   if (existant) {
+    // Même numéro et même nom : il retrouve son espace et commande.
+    if (memePersonne(existant.nom, prenom, nomFamille)) {
+      const lien = await lienDeLaFiche(admin, existant.id, new URL(request.url).origin);
+      if (lien) {
+        await prevenirAdmin(admin, existant.nom, `a retrouvé son espace depuis ${amb ? `le lien de ${amb.nom}` : "le site"} (« Bien manger », ${quartier}).`, existant.id);
+        return repondre({ ok: true, lien });
+      }
+    }
     await prevenirAdmin(admin, existant.nom, `a demandé son lien depuis le site (« Bien manger », ${quartier}${via}). Il a déjà un espace : renvoie-lui son lien.`, existant.id);
     return repondre({ ok: true, existe: true });
   }

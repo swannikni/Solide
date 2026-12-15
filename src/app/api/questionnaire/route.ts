@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { entetesCors } from "@/lib/cors-site";
 import { ambassadeurActif } from "@/lib/ambassadeurs";
+import { lienDeLaFiche, memePersonne } from "@/lib/fiche-connue";
 import { nouveauJeton, zoneDuQuartier } from "@/lib/ma-semaine";
 import { numeroValide } from "@/lib/telephone";
 import { GRIGNOTAGE, LIMITES, METIERS, PLAISIR, SEANCES, calculerObjectifs, profilComplet, type Profil } from "@/lib/objectifs";
@@ -106,7 +107,7 @@ export async function POST(request: Request) {
   // Un client qui a déjà commandé garde sa fiche : l'admin décide.
   const derniers9 = (texte(d.tel, 30) ?? "").replace(/[^\d]/g, "").slice(-9);
   let dejaClient: string | null = null;
-  let ficheExistante: string | null = null;
+  let ficheExistante: { id: string; nom: string } | null = null;
   if (derniers9.length === 9 && calcul) {
     const { data: fiches } = await admin
       .from("application_personnes")
@@ -115,7 +116,7 @@ export async function POST(request: Request) {
       .limit(20)
       .returns<{ id: string; nom: string; telephone: string | null }[]>();
     for (const f of (fiches ?? []).filter((x) => (x.telephone ?? "").replace(/[^\d]/g, "").endsWith(derniers9))) {
-      ficheExistante ??= f.id;
+      ficheExistante ??= { id: f.id, nom: f.nom };
       const { count } = await admin
         .from("application_cuisine_extras")
         .select("id", { count: "exact", head: true })
@@ -149,6 +150,16 @@ export async function POST(request: Request) {
   // connu ne renvoie jamais l'espace existant : l'admin renvoie le lien.
   if (commander) {
     if (ficheExistante) {
+      // Même numéro et même nom : il retrouve son espace et commande.
+      const [prenomTape, ...resteNom] = nom.trim().split(/\s+/);
+      if (memePersonne(ficheExistante.nom, prenomTape ?? "", resteNom.join(" "))) {
+        const lien = await lienDeLaFiche(admin, ficheExistante.id, new URL(request.url).origin);
+        if (lien) {
+          await admin.from("application_questionnaires").update({ suivi: "contacte", suivi_le: new Date().toISOString() }).eq("id", cree.id);
+          await prevenirAdmin(admin, ficheExistante.nom, cree.id, `a refait son bilan${via} et a retrouvé son espace pour commander.`);
+          return repondre({ ok: true, lien, bilan }, 201);
+        }
+      }
       await prevenirAdmin(admin, nom, cree.id, `a refait son bilan${via} et veut commander. Il a déjà un espace : renvoie-lui son lien.`);
       await admin.from("application_questionnaires").update({ suivi: "a_contacter" }).eq("id", cree.id);
       return repondre({ ok: true, existe: true, bilan }, 201);
