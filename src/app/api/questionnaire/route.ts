@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { entetesCors } from "@/lib/cors-site";
+import { ambassadeurActif } from "@/lib/ambassadeurs";
+import { nouveauJeton, zoneDuQuartier } from "@/lib/ma-semaine";
+import { numeroValide } from "@/lib/telephone";
 import { GRIGNOTAGE, LIMITES, METIERS, PLAISIR, SEANCES, calculerObjectifs, profilComplet, type Profil } from "@/lib/objectifs";
 
 // Réception des questionnaires remplis sur chef2box.com. Route publique
@@ -69,8 +72,22 @@ export async function POST(request: Request) {
     reponses[cle] = typeof v === "number" ? v : texte(v, 500);
   }
 
+  // Page d'un ambassadeur (/avec/<code>) : la personne crée aussi son
+  // espace et commande tout de suite (commander = true).
+  const amb = await ambassadeurActif(admin, d.ambassadeur);
+  const commander = d.commander === true;
+  const quartier = texte(d.quartier, 60);
+  const zone = quartier ? zoneDuQuartier(quartier) : null;
+  if (commander) {
+    const tel = texte(d.tel, 30);
+    if (!tel || !tel.startsWith("+") || !numeroValide(tel))
+      return repondre({ erreur: "Numéro WhatsApp incomplet : choisissez l'indicatif et tapez le numéro complet." }, 400);
+    if (!quartier || !zone) return repondre({ erreur: "Choisissez votre quartier de livraison." }, 400);
+  }
+
   const { data: cree, error } = await admin.from("application_questionnaires").insert({
     source: "site",
+    ambassadeur: amb?.code ?? null,
     nom,
     email,
     telephone: texte(d.tel, 30),
@@ -89,6 +106,7 @@ export async function POST(request: Request) {
   // Un client qui a déjà commandé garde sa fiche : l'admin décide.
   const derniers9 = (texte(d.tel, 30) ?? "").replace(/[^\d]/g, "").slice(-9);
   let dejaClient: string | null = null;
+  let ficheExistante: string | null = null;
   if (derniers9.length === 9 && calcul) {
     const { data: fiches } = await admin
       .from("application_personnes")
@@ -97,6 +115,7 @@ export async function POST(request: Request) {
       .limit(20)
       .returns<{ id: string; nom: string; telephone: string | null }[]>();
     for (const f of (fiches ?? []).filter((x) => (x.telephone ?? "").replace(/[^\d]/g, "").endsWith(derniers9))) {
+      ficheExistante ??= f.id;
       const { count } = await admin
         .from("application_cuisine_extras")
         .select("id", { count: "exact", head: true })
@@ -121,6 +140,54 @@ export async function POST(request: Request) {
     }
   }
 
+  const via = amb ? ` · via ${amb.nom}` : "";
+  const bilan = calcul
+    ? { calories: calcul.calories, proteines: calcul.proteines, glucides: calcul.glucides, lipides: calcul.lipides }
+    : null;
+
+  // Création de l'espace pour commander (page ambassadeur). Un numéro déjà
+  // connu ne renvoie jamais l'espace existant : l'admin renvoie le lien.
+  if (commander) {
+    if (ficheExistante) {
+      await prevenirAdmin(admin, nom, cree.id, `a refait son bilan${via} et veut commander. Il a déjà un espace : renvoie-lui son lien.`);
+      await admin.from("application_questionnaires").update({ suivi: "a_contacter" }).eq("id", cree.id);
+      return repondre({ ok: true, existe: true, bilan }, 201);
+    }
+    const utile = (v: unknown, max: number) => {
+      const t = typeof v === "string" ? v.trim() : "";
+      return t && !/^(—|-|rien|aucune?|non|ras|néant)$/i.test(t) ? t.slice(0, max) : null;
+    };
+    const majuscule = (t: string) => t.replace(/(^|[\s-])(\p{L})/gu, (_, a: string, b: string) => a + b.toUpperCase());
+    const nomFiche = majuscule(nom.replace(/\s+/g, " "));
+    const jeton = nouveauJeton();
+    for (const essai of [nomFiche, `${nomFiche} (site)`, `${nomFiche} (site 2)`, `${nomFiche} (site 3)`]) {
+      const { data: fiche, error: err } = await admin
+        .from("application_personnes")
+        .insert({
+          nom: essai.slice(0, 80),
+          telephone: `+${(texte(d.tel, 30) ?? "").replace(/\D/g, "")}`,
+          quartier,
+          zone,
+          palier: calcul?.palier ?? "P2",
+          allergies: utile(d.allergies, 300),
+          refus: utile(d.refuses, 300),
+          jeton,
+          gamme: "performance",
+          ambassadeur: amb?.code ?? null,
+        })
+        .select("id")
+        .single<{ id: string }>();
+      if (!err && fiche) {
+        await admin.from("application_questionnaires").update({ suivi: "contacte", suivi_le: new Date().toISOString() }).eq("id", cree.id);
+        await prevenirAdmin(admin, essai, cree.id, `Nouveau bilan${via} · ${calcul ? `${calcul.calories} kcal/jour · ` : ""}${quartier}. Son lien est créé, il peut commander.`);
+        return repondre({ ok: true, lien: `${new URL(request.url).origin}/ma-semaine/${jeton}`, bilan }, 201);
+      }
+      if (err && err.code !== "23505") break;
+    }
+    await prevenirAdmin(admin, nom, cree.id, `Nouveau bilan${via}, mais son espace n'a pas pu être créé : envoie-lui son lien.`);
+    return repondre({ ok: true, existe: true, bilan }, 201);
+  }
+
   // Notification à l'admin : nouveau bilan (ou ancien client qui le refait).
   const resume = [
     calcul ? `${calcul.calories} kcal/jour` : null,
@@ -129,7 +196,7 @@ export async function POST(request: Request) {
   ]
     .filter(Boolean)
     .join(" · ");
-  await prevenirAdmin(admin, nom, cree.id, `${dejaClient ? `Déjà client (${dejaClient}), a refait son bilan` : "Nouveau prospect"}${resume ? ` · ${resume}` : ""}. Touche pour ouvrir sa fiche.`);
+  await prevenirAdmin(admin, nom, cree.id, `${dejaClient ? `Déjà client (${dejaClient}), a refait son bilan` : "Nouveau prospect"}${via}${resume ? ` · ${resume}` : ""}. Touche pour ouvrir sa fiche.`);
   return repondre({ ok: true }, 201);
 }
 

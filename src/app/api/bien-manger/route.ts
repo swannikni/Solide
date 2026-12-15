@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { entetesCors } from "@/lib/cors-site";
 import { nouveauJeton, zoneDuQuartier } from "@/lib/ma-semaine";
 import { numeroValide } from "@/lib/telephone";
+import { ambassadeurActif } from "@/lib/ambassadeurs";
 
 // Gamme « Bien manger » du site chef2box.com : sans questionnaire, la
 // personne crée son espace (prénom, nom, WhatsApp, quartier) et arrive
@@ -67,6 +68,10 @@ export async function POST(request: Request) {
     .gte("created_at", new Date(Date.now() - 3_600_000).toISOString());
   if ((count ?? 0) >= 30) return repondre({ erreur: "Trop de demandes, réessayez dans un moment." }, 429);
 
+  // Venu par le lien d'un ambassadeur (/avec/<code>) ?
+  const amb = await ambassadeurActif(admin, d.ambassadeur);
+  const via = amb ? ` · via ${amb.nom}` : "";
+
   const nom = majuscule(`${prenom} ${nomFamille}`);
   const chiffres = telephone.replace(/\D/g, "");
   const numero = `+${chiffres}`;
@@ -80,7 +85,7 @@ export async function POST(request: Request) {
     .returns<{ id: string; nom: string; telephone: string | null; jeton: string | null }[]>();
   const existant = (candidats ?? []).find((c) => (c.telephone ?? "").replace(/\D/g, "").endsWith(chiffres.slice(-9)));
   if (existant) {
-    await prevenirAdmin(admin, existant.nom, `a demandé son lien depuis le site (« Bien manger », ${quartier}). Il a déjà un espace : renvoie-lui son lien.`, existant.id);
+    await prevenirAdmin(admin, existant.nom, `a demandé son lien depuis le site (« Bien manger », ${quartier}${via}). Il a déjà un espace : renvoie-lui son lien.`, existant.id);
     return repondre({ ok: true, existe: true });
   }
 
@@ -89,11 +94,11 @@ export async function POST(request: Request) {
   for (const essai of [nom, `${nom} (site)`, `${nom} (site 2)`, `${nom} (site 3)`]) {
     const { data, error } = await admin
       .from("application_personnes")
-      .insert({ nom: essai.slice(0, 80), telephone: numero, quartier, zone, palier: "P2", jeton, gamme: "bien_manger" })
+      .insert({ nom: essai.slice(0, 80), telephone: numero, quartier, zone, palier: "P2", jeton, gamme: "bien_manger", ambassadeur: amb?.code ?? null })
       .select("id")
       .single<{ id: string }>();
     if (!error && data) {
-      await prevenirAdmin(admin, essai, `Nouvelle inscription « Bien manger » depuis le site · ${quartier}. Son lien est créé, il peut commander.`, data.id);
+      await prevenirAdmin(admin, essai, `Nouvelle inscription « Bien manger » depuis ${amb ? `le lien de ${amb.nom}` : "le site"} · ${quartier}. Son lien est créé, il peut commander.`, data.id);
       const origine = new URL(request.url).origin;
       return repondre({ ok: true, lien: `${origine}/ma-semaine/${jeton}` }, 201);
     }

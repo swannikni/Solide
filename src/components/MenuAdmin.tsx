@@ -21,6 +21,7 @@ import {
   Activity,
   Tag,
   MapPinned,
+  Megaphone,
 } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { LIVRAISON_ACTIVE } from "@/lib/livraison";
@@ -43,6 +44,7 @@ const GROUPES = [
     titre: "Clients",
     liens: [
       { href: "/admin/clients", label: "Clients", sous: "Prospects · Clients · Tous", icon: Users },
+      { href: "/admin/ambassadeurs", label: "Ambassadeurs", sous: "Liens des coachs et influenceurs", icon: Megaphone },
       { href: "/admin/envoi", label: "Envoi du menu", sous: "Photo + lien à tout le monde", icon: Send },
       { href: "/messages", label: "Messages", sous: "Messagerie de l'appli", icon: MessageCircle },
     ],

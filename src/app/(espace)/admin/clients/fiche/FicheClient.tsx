@@ -33,6 +33,7 @@ export interface FichePersonne {
   envoi_pause: boolean | null;
   created_at: string;
   gamme?: "bien_manger" | "performance" | null; // inscrit « Bien manger » depuis le site
+  ambassadeur?: string | null; // venu par le lien /avec/<code>
 }
 
 export interface RepasFiche {
@@ -577,6 +578,7 @@ export function FicheClient({
           <p className="text-[13px] text-c2b-muted">
             {p?.partenaire ? "Partenaire" : estClient ? "Client" : "Prospect"}
             {p?.gamme === "bien_manger" && " · 🍽️ Bien manger"}
+            {p?.ambassadeur && ` · 📣 via ${p.ambassadeur}`}
             {palier && ` · ${palier}`}
             {dernier && ` · dernier repas le ${jourCourt(dernier)}`}
             {!estClient && q && ` · ${SUIVIS.find((s) => s.cle === suivi)?.libelle ?? ""}`}

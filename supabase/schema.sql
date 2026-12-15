@@ -1961,3 +1961,42 @@ on conflict (cle) do nothing;
 
 -- Gamme de la personne : « bien_manger » (inscrite depuis le site, sans bilan, P2) ou « performance ».
 alter table public.application_personnes add column if not exists gamme text check (gamme in ('bien_manger','performance'));
+
+-- ============ AMBASSADEURS (coachs, influenceurs) ============
+-- Chaque ambassadeur a un lien /avec/<code> : page de vente qui mène à la
+-- gamme Bien manger ou au questionnaire. Les visites et les inscriptions
+-- (application_personnes.ambassadeur) permettent de savoir d'où viennent
+-- les clients (Admin → Ambassadeurs).
+create table if not exists public.application_ambassadeurs (
+  code text primary key check (code ~ '^[a-z0-9-]{2,30}$'),
+  nom text not null check (char_length(nom) between 1 and 60),
+  type text not null default 'coach' check (type in ('coach','influenceur','autre')),
+  actif boolean not null default true,
+  created_at timestamptz not null default now()
+);
+alter table public.application_ambassadeurs enable row level security;
+drop policy if exists "ambassadeurs_admin" on public.application_ambassadeurs;
+create policy "ambassadeurs_admin" on public.application_ambassadeurs for all to authenticated
+  using (public.application_is_admin()) with check (public.application_is_admin());
+revoke all on table public.application_ambassadeurs from anon, authenticated;
+grant select, insert, update, delete on table public.application_ambassadeurs to authenticated;
+grant all on table public.application_ambassadeurs to service_role;
+
+create table if not exists public.application_ambassadeur_visites (
+  id bigint generated always as identity primary key,
+  code text not null references public.application_ambassadeurs(code) on delete cascade on update cascade,
+  type text not null default 'visite' check (type in ('visite','bien_manger','objectif')),
+  created_at timestamptz not null default now()
+);
+create index if not exists application_ambassadeur_visites_idx on public.application_ambassadeur_visites (code, created_at);
+alter table public.application_ambassadeur_visites enable row level security;
+drop policy if exists "ambassadeur_visites_admin" on public.application_ambassadeur_visites;
+create policy "ambassadeur_visites_admin" on public.application_ambassadeur_visites for select to authenticated using (public.application_is_admin());
+revoke all on table public.application_ambassadeur_visites from anon, authenticated;
+grant select on table public.application_ambassadeur_visites to authenticated;
+grant all on table public.application_ambassadeur_visites to service_role;
+
+alter table public.application_personnes add column if not exists ambassadeur text
+  references public.application_ambassadeurs(code) on delete set null on update cascade;
+alter table public.application_questionnaires add column if not exists ambassadeur text
+  references public.application_ambassadeurs(code) on delete set null on update cascade;
