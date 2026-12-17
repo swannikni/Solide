@@ -4,9 +4,9 @@
 export const FERMETURES = [
   {
     debut: "2026-12-24",
-    fin: "2027-01-04",
-    libelle: "Fermé · Fêtes de fin d'année",
-    affiche: "/vente/fermeture-fetes.png",
+    fin: "2027-01-03",
+    libelle: "Fermé · Fermeture annuelle",
+    affiche: "/vente/fermeture-annuelle.png",
   },
 ];
 
