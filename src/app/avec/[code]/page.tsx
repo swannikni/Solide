@@ -4,6 +4,7 @@ import { codeValide } from "@/lib/ambassadeurs";
 import { decalerDate } from "@/lib/dates";
 import { debutAVenir, lundiDe } from "@/lib/ma-semaine";
 import { completerTarifs } from "@/lib/paiements";
+import { semaineFermee } from "@/lib/fermetures";
 import VenteClient from "./VenteClient";
 
 // Page de vente d'un ambassadeur (coach, influenceur) : /avec/<code>.
@@ -26,7 +27,8 @@ async function charger(code: string) {
       .returns<{ cle: string }[]>(),
   ]);
   const cles = new Set((images.data ?? []).map((i) => i.cle));
-  const lundi = cles.has(`menu_image:${lundiCourant}`)
+  // Semaine fermée : l'image servie est l'affiche de fermeture.
+  const lundi = semaineFermee(lundiCourant) || cles.has(`menu_image:${lundiCourant}`)
     ? lundiCourant
     : cles.has(`menu_image:${decalerDate(lundiCourant, -7)}`)
       ? decalerDate(lundiCourant, -7)

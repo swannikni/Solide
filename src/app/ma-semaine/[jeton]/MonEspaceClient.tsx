@@ -11,7 +11,7 @@ import type { Entreprise } from "@/lib/ticket-pdf";
 
 export interface SemaineOuverte {
   lundi: string;
-  jours: { date: string; modifiable: boolean; midi: string | null; soir: string | null; collations: boolean }[];
+  jours: { date: string; modifiable: boolean; ferme?: string | null; midi: string | null; soir: string | null; collations: boolean }[];
   prevus: RepasChoisi[]; // déjà au planning de la cuisine
   enAttente: RepasChoisi[] | null; // première commande en attente de validation
   collationsPrevues: CollationChoisie[];
@@ -611,8 +611,12 @@ export function MonEspaceClient({
                 <li key={j.date} className={`carte p-3 ${j.modifiable ? "" : "opacity-60"}`}>
                   <p className="flex items-baseline justify-between text-sm font-bold text-c2b-green first-letter:uppercase">
                     {jourLong(j.date)}
-                    {!j.modifiable && <span className="text-[11px] font-semibold text-c2b-muted">Fermé (veille 22 h)</span>}
+                    {!j.modifiable && !j.ferme && <span className="text-[11px] font-semibold text-c2b-muted">Fermé (veille 22 h)</span>}
                   </p>
+                  {j.ferme ? (
+                    <p className="mt-2 rounded-xl bg-c2b-cream px-3 py-2.5 text-center text-[13px] font-semibold text-c2b-green">{j.ferme}</p>
+                  ) : (
+                  <>
                   <div className="mt-2 grid grid-cols-2 gap-2">
                     {SERVICES.map((s) => {
                       const k = `${j.date}|${s.cle}`;
@@ -665,6 +669,8 @@ export function MonEspaceClient({
                         })}
                       </div>
                     </div>
+                  )}
+                  </>
                   )}
                 </li>
               ))}

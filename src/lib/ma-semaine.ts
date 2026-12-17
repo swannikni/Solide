@@ -4,6 +4,7 @@
 import { FUSEAU, dateDuJour, decalerDate } from "@/lib/dates";
 import { prixParJour, type Tarifs } from "@/lib/paiements";
 import { prixCollations, type CollationChoisie } from "@/lib/collations";
+import { fermetureDu } from "@/lib/fermetures";
 
 export type Zone = "retrait" | "z10" | "z15" | "z20" | "devis";
 export type Service = "dejeuner" | "diner";
@@ -116,6 +117,7 @@ export function prixDemande(
 export function encoreModifiable(date: string, maintenant = new Date()) {
   const j = new Date(`${date}T12:00:00Z`).getUTCDay();
   if (j === 0 || j === 6) return false;
+  if (fermetureDu(date)) return false; // période de fermeture
   const aujourdhui = dateDuJour(maintenant);
   const veille = decalerDate(date, -1);
   if (aujourdhui < veille) return true;

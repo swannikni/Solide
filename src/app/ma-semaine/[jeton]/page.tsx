@@ -8,6 +8,7 @@ import { Logo } from "@/components/Logo";
 import { DEBUT_COLLATIONS, lireCatalogue, type CollationChoisie } from "@/lib/collations";
 import type { Entreprise } from "@/lib/ticket-pdf";
 import type { Metadata } from "next";
+import { fermetureDu, semaineFermee } from "@/lib/fermetures";
 
 export const dynamic = "force-dynamic";
 // Semaine dont on montre le menu (le week-end : celle qui commence).
@@ -16,6 +17,8 @@ async function imageMenu() {
   const admin = createAdminClient();
   if (!admin) return null;
   const lundi = semaineMenu();
+  const fermee = semaineFermee(lundi);
+  if (fermee) return fermee.affiche;
   const { data } = await admin.from("application_parametres").select("cle").eq("cle", `menu_image:${lundi}`).maybeSingle();
   return data ? `/api/menu-image/${lundi}` : null;
 }
@@ -201,6 +204,7 @@ export default async function MonEspacePage({ params }: { params: Promise<{ jeto
       jours: jours.map((date) => ({
         date,
         modifiable: encoreModifiable(date),
+        ferme: fermetureDu(date)?.libelle ?? null,
         midi: menu?.find((m) => m.date === date && m.repas_type === "dejeuner")?.plat ?? null,
         soir: menu?.find((m) => m.date === date && m.repas_type === "diner")?.plat ?? null,
         collations: date >= DEBUT_COLLATIONS,
