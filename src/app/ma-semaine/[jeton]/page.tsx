@@ -19,8 +19,13 @@ async function imageMenu() {
   const lundi = semaineMenu();
   const fermee = semaineFermee(lundi);
   if (fermee) return fermee.affiche;
-  const { data } = await admin.from("application_parametres").select("cle").eq("cle", `menu_image:${lundi}`).maybeSingle();
-  return data ? `/api/menu-image/${lundi}` : null;
+  // Version (date de dépôt) dans l'adresse : une image remplacée s'affiche tout de suite.
+  const { data } = await admin
+    .from("application_parametres")
+    .select("maj:valeur->>maj")
+    .eq("cle", `menu_image:${lundi}`)
+    .maybeSingle<{ maj: string | null }>();
+  return data ? `/api/menu-image/${lundi}?v=${encodeURIComponent(data.maj ?? "1")}` : null;
 }
 
 // Aperçu du lien dans WhatsApp : l'image du menu de la semaine.

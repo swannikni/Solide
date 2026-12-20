@@ -139,7 +139,7 @@ function MenuSemaine({ lundiMenu }: { lundiMenu: string | null }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={`/api/menu-image/${lundiMenu}`}
+      src={`/api/menu-image/${lundiMenu}?v=${Math.floor(Date.now() / 300_000)}`}
       alt="Menu de la semaine Chef2Box"
       onError={() => setOk(false)}
       className="w-full rounded-2xl shadow-md"
