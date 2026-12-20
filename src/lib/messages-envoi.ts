@@ -2,6 +2,7 @@
 // les mêmes modèles partout, modifiables dans « Envoi du menu ».
 import type { Palier } from "@/lib/types";
 import { COLLATIONS_DEFAUT } from "@/lib/collations";
+import { annonceFermeture } from "@/lib/fermetures";
 
 // Règle : nouveau (jamais commandé, ou ne connaît pas encore son lien) →
 // message rassurant avec le lien, le nouveau menu et l'explication ;
@@ -118,10 +119,19 @@ export function composerMessage(
     menu: string;
     lien: string;
     collations?: string[]; // noms des collations du moment
+    lundi?: string; // AAAA-MM-JJ de la semaine envoyée (annonce d'une fermeture proche)
   }
 ) {
   const noms = v.collations?.length ? v.collations : COLLATIONS_DEFAUT.map((c) => c.nom);
   const collations = noms.length > 1 ? `${noms.slice(0, -1).join(", ")} et ${noms[noms.length - 1]}` : noms[0];
+  // Fermeture proche : annoncée juste après le paragraphe du menu de la semaine.
+  const annonce = v.lundi ? annonceFermeture(v.lundi) : null;
+  if (annonce) {
+    const paragraphes = modele.split("\n\n");
+    const i = paragraphes.findIndex((p) => p.includes("{semaine}"));
+    paragraphes.splice(i >= 0 ? i + 1 : paragraphes.length - 1, 0, annonce);
+    modele = paragraphes.join("\n\n");
+  }
   return modele
     .replace(/^.*\{bilan\}.*\n?\n?/m, (ligne) => (v.bilan ? ligne.replace("{bilan}", apercuBilan(v.bilan)) : ""))
     .replaceAll("{prenom}", v.prenom)

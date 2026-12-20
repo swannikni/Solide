@@ -161,6 +161,7 @@ export function EnvoiClient({
       prenom: d.nom.split(/\s+/)[0],
       bilan: d.bilan,
       semaine: dateLongue(semaine),
+      lundi: semaine,
       menu: lignesMenu.join("\n"),
       lien: d.jeton ? lienPerso(d.jeton) : "https://chef2box.com",
       collations,

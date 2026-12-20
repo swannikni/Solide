@@ -228,6 +228,7 @@ export function FicheClient({
       bilan: q?.calories ? { calories: q.calories, palier: (f.palier ?? q.palier) as Palier | null } : null,
       semaine: new Date(`${envoi.semaine}T12:00:00Z`).toLocaleDateString("fr-FR", { day: "numeric", month: "long", timeZone: "UTC" }),
       menu: envoi.menu,
+      lundi: envoi.semaine,
       lien: l,
       collations: catalogue.map((c) => c.nom),
     });

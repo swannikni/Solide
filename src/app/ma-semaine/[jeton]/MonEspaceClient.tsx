@@ -8,6 +8,8 @@ import { REPAS_LIVRAISON_OFFERTE, ZONES, debutAVenir, prixZone, encoreModifiable
 import type { Tarifs } from "@/lib/paiements";
 import { prixCollation, type Collation, type CollationChoisie } from "@/lib/collations";
 import type { Entreprise } from "@/lib/ticket-pdf";
+import { fermetureProche, jourLongFr } from "@/lib/fermetures";
+import { dateDuJour } from "@/lib/dates";
 
 export interface SemaineOuverte {
   lundi: string;
@@ -112,6 +114,7 @@ export function MonEspaceClient({
 }) {
   const router = useRouter();
   // Nouveau venu avec un bilan : il découvre d'abord son bilan.
+  const fermeture = fermetureProche(dateDuJour());
   const [onglet, setOnglet] = useState<Onglet>(bilan && !connu ? "bilan" : "commander");
   const [lundi, setLundi] = useState(semainesOuvertes[0]?.lundi ?? "");
   // Sélection par semaine : ce qui est prévu (ou en attente), modifiable.
@@ -490,6 +493,18 @@ export function MonEspaceClient({
           <button onClick={() => setOnglet("commander")} className="btn-primary w-full py-3.5 text-base">
             Voir le menu et commander →
           </button>
+        </section>
+      )}
+
+      {/* Fermeture proche ou en cours : annonce en haut de l'onglet Commander. */}
+      {onglet === "commander" && fermeture && (
+        <section className="carte border-2 border-c2b-gold/40 p-4 text-sm leading-relaxed text-c2b-green">
+          <p className="font-bold">📅 Fermeture annuelle</p>
+          <p className="mt-1">
+            La cuisine {fermeture.enCours ? "est" : "sera"} fermée du {jourLongFr(fermeture.debut)} au {jourLongFr(fermeture.fin)}.
+            {!fermeture.enCours && <> Les commandes restent ouvertes jusqu&apos;au <b>{jourLongFr(fermeture.dernierJour)}</b> inclus (la veille avant 22 h).</>}{" "}
+            Reprise des livraisons le <b>{jourLongFr(fermeture.reprise)}</b>.
+          </p>
         </section>
       )}
 
