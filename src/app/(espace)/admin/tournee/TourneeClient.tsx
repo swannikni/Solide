@@ -100,9 +100,11 @@ export function TourneeClient({
   // Clients ajoutés à la main (hors planning), avec leur fiche.
   const [ajoutes, setAjoutes] = useState<ArretTournee[]>(() => ajoutesInitiaux);
   const tous = [...arrets, ...ajoutes.filter((x) => !arrets.some((a) => a.cle === x.cle))];
-  const tournee = tous.filter((a) => !a.retrait && !estRetire(suivi(a.cle).ordre)).sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
-  const retires = tous.filter((a) => !a.retrait && estRetire(suivi(a.cle).ordre));
-  const retraits = arrets.filter((a) => a.retrait);
+  // Retrait sur place : hors tournée, sauf s'il a été ajouté à la main ce jour.
+  const dansTournee = (a: ArretTournee) => !a.retrait || estAjout(suivi(a.cle).ordre);
+  const tournee = tous.filter((a) => dansTournee(a) && !estRetire(suivi(a.cle).ordre)).sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+  const retires = tous.filter((a) => dansTournee(a) && estRetire(suivi(a.cle).ordre));
+  const retraits = arrets.filter((a) => !dansTournee(a));
   const groupes: ArretTournee[][] = [];
   for (const a of tournee) {
     const n = groupeDe(suivi(a.cle).ordre);
@@ -146,7 +148,9 @@ export function TourneeClient({
       setAjoutes((l) => [...l, a]);
       setAdresses((m) => new Map(m).set(cle, { adresse: f.adresse ?? "", lien: f.lien ?? "" }));
     }
-    await enregistrer(cle, { ordre: estAjout(suivi(cle).ordre) || !arrets.some((a) => a.cle === cle) ? AJOUT : null });
+    await enregistrer(cle, {
+      ordre: estAjout(suivi(cle).ordre) || !arrets.some((a) => a.cle === cle && !a.retrait) ? AJOUT : null,
+    });
   }
   // Déjà payé (virement…) : le livreur n'a plus rien à récupérer.
   const parLivreur = (a: ArretTournee) => suivi(a.cle).encaisse_par === "livreur" && suivi(a.cle).recuperer > 0 && !estPaye(a);
@@ -695,9 +699,18 @@ export function TourneeClient({
       {retraits.length > 0 && (
         <section className="carte p-4 text-sm">
           <p className="font-bold text-c2b-green">Retrait sur place (hors tournée)</p>
-          <p className="text-c2b-muted">
-            {retraits.map((a) => `${a.nom} (${[a.midi && `☀️ ${a.midi}`, a.soir && `🌙 ${a.soir}`, a.collations && `🥣 ${a.collations}`].filter(Boolean).join(" ")})`).join(" · ")}
-          </p>
+          <div className="mt-1.5 space-y-1.5">
+            {retraits.map((a) => (
+              <div key={a.cle} className="flex items-center justify-between gap-2">
+                <span className="text-c2b-muted">
+                  {a.nom} ({[a.midi && `☀️ ${a.midi}`, a.soir && `🌙 ${a.soir}`, a.collations && `🥣 ${a.collations}`].filter(Boolean).join(" ")})
+                </span>
+                <button onClick={() => enregistrer(a.cle, { ordre: AJOUT })} className="shrink-0 text-xs font-bold text-c2b-green underline">
+                  Ajouter à la tournée
+                </button>
+              </div>
+            ))}
+          </div>
         </section>
       )}
     </main>
