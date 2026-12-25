@@ -2,14 +2,18 @@ import sys, numpy as np
 from PIL import Image, ImageFilter
 P='/home/user/Solide/livrables/instagram/photos/'
 # fichier, centre x, centre y (fractions), zoom
-C={'menu':('33-avocats-planche-texture.jpg',.46,.27,2.3),
+C={'livraison':('15-poulet-riz-jaune-sauce-blanche.jpg',.78,.13,2.2,180),
+   'marrakech':('14-linguine-pesto-poulet-burrata.jpg',.55,.1,1.9),
+   'menu':('33-avocats-planche-texture.jpg',.46,.27,2.3),
    'marche':('20-roasted-chicken-puree-carottes-etiquettes.jpg',.48,.62,1.2),
    'avis':('10-sandwich-boeuf-effiloche-cheddar.jpg',.5,.45,1.15),
    'cuisine':('32-tomates-cerises-roties-texture.jpg',.5,.5,1.7),
    'ambassadeurs':('14-linguine-pesto-poulet-burrata.jpg',.52,.6,1.15)}
 rng=np.random.default_rng(7)
-for k,(f,cx,cy,z) in C.items():
+for k,v in C.items():
+    f,cx,cy,z=v[:4]
     im=Image.open(P+f).convert('RGB'); W,H=im.size
+    if len(v)>4: im=im.rotate(v[4]); cx,cy=1-cx,1-cy
     s=1920*z/H; im=im.resize((int(W*s),int(H*s)),Image.LANCZOS); W,H=im.size
     x=int(min(max(cx*W-540,0),W-1080)); y=int(min(max(cy*H-960,0),H-1920))
     im=im.crop((x,y,x+1080,y+1920))
