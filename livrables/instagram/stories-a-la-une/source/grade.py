@@ -5,7 +5,7 @@ P='/home/user/Solide/livrables/instagram/photos/'
 C={'marrakech':('35-olives-texture.jpg',.5,.5,1.25),
    'petitdej':('34-granola-texture.jpg',.5,.5,1.4),
    'menu':('33-avocats-planche-texture.jpg',.46,.27,2.3),
-   'marche':('20-roasted-chicken-puree-carottes-etiquettes.jpg',.48,.62,1.2),
+   'marche':('36-box-etiquettes-bowl-falafel.jpg',.55,.72,1.25),
    'avis':('10-sandwich-boeuf-effiloche-cheddar.jpg',.5,.45,1.15),
    'cuisine':('32-tomates-cerises-roties-texture.jpg',.5,.5,1.7),
    'ambassadeurs':('14-linguine-pesto-poulet-burrata.jpg',.52,.6,1.15)}
