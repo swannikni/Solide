@@ -1820,7 +1820,15 @@ function toggleFaq(el) {
   var lundi = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   var img = document.getElementById('bm-menu-img');
   img.onload = function () { img.style.display = 'block'; document.getElementById('bm-menu-vide').style.display = 'none'; };
-  img.src = APPLI + '/api/menu-image/' + lundi;
+  // Fermeture annuelle (24 déc. → 3 janv.) : l'affiche remplace le menu,
+  // le menu revient tout seul pour la semaine du lundi 4 janvier.
+  if (lundi < '2027-01-04') {
+    img.alt = 'Fermeture annuelle Chef2Box : du 24 décembre au 3 janvier, reprise le lundi 4 janvier';
+    img.style.maxWidth = '440px'; img.style.margin = '0 auto';
+    img.src = 'images/fermeture-annuelle.webp';
+  } else {
+    img.src = APPLI + '/api/menu-image/' + lundi;
+  }
 
   var LONGUEURS = { '+212': [9], '+33': [9], '+32': [8, 9], '+41': [9], '+34': [9], '+44': [10], '+1': [10], '+971': [8, 9] };
   var form = document.getElementById('bm-form');
