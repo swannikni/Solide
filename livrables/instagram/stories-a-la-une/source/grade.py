@@ -2,9 +2,7 @@ import sys, numpy as np
 from PIL import Image, ImageFilter
 P='/home/user/Solide/livrables/instagram/photos/'
 # fichier, centre x, centre y (fractions), zoom
-C={'livraison':('15-poulet-riz-jaune-sauce-blanche.jpg',.78,.13,2.2,180),
-   'marrakech':('14-linguine-pesto-poulet-burrata.jpg',.55,.1,1.9),
-   'menu':('33-avocats-planche-texture.jpg',.46,.27,2.3),
+C={'menu':('33-avocats-planche-texture.jpg',.46,.27,2.3),
    'marche':('20-roasted-chicken-puree-carottes-etiquettes.jpg',.48,.62,1.2),
    'avis':('10-sandwich-boeuf-effiloche-cheddar.jpg',.5,.45,1.15),
    'cuisine':('32-tomates-cerises-roties-texture.jpg',.5,.5,1.7),
