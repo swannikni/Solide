@@ -1,70 +1,68 @@
-# Chef2Box : « LE DERNIER ROUND »
-Format : Reel vertical 9:16, environ 40 secondes, 7 plans.
-Personnages fictifs, aucune vraie personne.
+# Chef2Box : « LE DERNIER ROUND » (v2)
+Format : Reel vertical 9:16, environ 35 à 40 secondes, 8 plans.
+Personnages fictifs, aucune vraie personne. Ambiance lumineuse et chaleureuse, pas sombre.
+Dialogue : uniquement les consignes du coach pendant l'entraînement et « Fin de l'entraînement ! ». Le reste, c'est le son ambiant.
 
 ## Personnages (à garder identiques dans tous les prompts)
-- **LE COACH** : homme marocain d'environ 55 ans, barbe grise courte, crâne rasé, sweat à capuche gris foncé, serviette sur l'épaule, voix grave et calme.
-- **LE BOXEUR** : homme marocain d'environ 28 ans, cheveux noirs courts, barbe de 3 jours, débardeur noir trempé de sueur, bandes de boxe blanches.
+- **LA BOXEUSE** : femme marocaine d'environ 28 ans, cheveux bruns attachés en tresse, brassière de sport et legging noirs, bandes de boxe blanches, sourire naturel.
+- **LE COACH** : homme marocain d'environ 50 ans, barbe grise courte, t-shirt gris, voix énergique et bienveillante.
 
 ## Style commun (à coller à la fin de chaque prompt)
-> Cinematic, shot on 35mm film, warm tones, soft film grain, shallow depth of field, moody natural light, vertical 9:16, realistic, no text, no subtitles, no logos.
+> Bright and warm cinematic look, soft natural daylight, airy and clean atmosphere, shot on 35mm film, subtle film grain, warm tones, shallow depth of field, vertical 9:16, realistic, no text, no subtitles, no logos.
 
 ---
 
-## PLAN 1 : Ouverture (5 s, sans dialogue)
-Salle de boxe à l'aube, poussière dans la lumière, sac de frappe qui se balance.
+## PLAN 1 : Ouverture (4 s, son ambiant)
 ```
-Slow dolly-in through an old boxing gym at dawn, dust floating in golden light beams from high windows, a heavy punching bag gently swinging, worn leather, chalk on the floor. Ambient sound: distant traffic, a single punch echoing. [STYLE]
-```
-
-## PLAN 2 : Les pattes d'ours (8 s)
-Le boxeur frappe dans les pattes d'ours du coach.
-**COACH :** « Tu veux tenir douze rounds ? Ça se prépare pas le jour du combat. »
-```
-Medium shot in a boxing gym: a Moroccan coach in his mid-50s, short grey beard, shaved head, dark grey hoodie, towel on shoulder, holds focus mitts while a young Moroccan boxer, 28, short black hair, stubble, sweat-soaked black tank top, white hand wraps, throws fast combinations. Between punches, the coach says in French with a calm deep voice: "Tu veux tenir douze rounds ? Ça se prépare pas le jour du combat." Sound of gloves hitting mitts, breathing. [STYLE]
+Wide shot of a bright modern boxing gym in the morning, large windows with soft sunlight, light wooden floor, heavy bags hanging, plants in the corner. Ambient sound: city birds outside, a jump rope rhythm in the distance. [STYLE]
 ```
 
-## PLAN 3 : Le sac de frappe (8 s)
-Le boxeur enchaîne sur le sac, le coach tourne autour.
-**COACH :** « Des protéines à chaque repas. Le muscle se construit pas tout seul. »
+## PLAN 2 : Pattes d'ours (8 s)
+**COACH :** « Garde haute ! Jab, jab… crochet ! »
 ```
-The same young boxer hits a heavy bag with intensity, sweat flying in slow motion. The same coach walks around him, arms crossed, and says in French: "Des protéines à chaque repas. Le muscle se construit pas tout seul." Close-up on the boxer's focused eyes, then back to the coach. [STYLE]
-```
-
-## PLAN 4 : La pause (7 s)
-Le boxeur boit, à bout de souffle. Le coach se penche vers lui.
-**COACH :** « Et t'arrives jamais affamé. C'est là que tu craques. »
-```
-The young boxer sits on the edge of the ring, out of breath, drinking water. The coach leans on the ropes next to him and says quietly in French: "Et t'arrives jamais affamé. C'est là que tu craques." The boxer nods slowly. Low angle, ring lights in the background. [STYLE]
+Medium shot: a Moroccan woman around 28, brown hair in a braid, black sports bra and leggings, white hand wraps and boxing gloves, throws fast punches into focus mitts held by a Moroccan coach around 50, short grey beard, grey t-shirt. The coach calls out in French with an energetic, encouraging voice: "Garde haute ! Jab, jab... crochet !" Sound of gloves hitting mitts, steady breathing. [STYLE]
 ```
 
-## PLAN 5 : Le vestiaire, la réplique culte (8 s)
-Vestiaire, le boxeur défait ses bandes. Le coach lui lance une serviette.
-**COACH :** « Ce soir, tu manges quoi ? »
-**BOXEUR :** « … Je verrai. »
-**COACH :** « Mauvaise réponse. »
+## PLAN 3 : Sac de frappe (8 s)
+**COACH :** « Respire… Encore dix secondes, allez ! »
 ```
-Old locker room, metal lockers, warm tungsten light. The young boxer sits on a wooden bench unwrapping his hand wraps. The coach tosses him a towel and asks in French: "Ce soir, tu manges quoi ?" The boxer shrugs: "Je verrai." The coach stops at the door, turns his head and says: "Mauvaise réponse." then leaves. Silence. [STYLE]
+The same woman hits a heavy bag with intensity, sweat glistening in the sunlight, slow motion on one punch. The same coach stands beside the bag and encourages her in French: "Respire... Encore dix secondes, allez !" Close-up of her determined face. [STYLE]
 ```
 
-## PLAN 6 : Le frigo (5 s, sans dialogue)
-**À filmer toi-même avec ton téléphone**, ou à générer à partir de ta photo des box (image to video) : tes vraies box Chef2Box doivent être reconnaissables, l'IA ne sait pas reproduire ton logo.
-Cuisine le soir, le boxeur ouvre le frigo, la lumière éclaire ses box Chef2Box rangées et étiquetées.
+## PLAN 4 : Fin de l'entraînement (5 s)
+**COACH :** « Fin de l'entraînement ! »
 ```
-(image to video, from the photo of the labeled Chef2Box boxes) Night kitchen, a fridge door opens, the fridge light reveals neatly stacked kraft meal boxes with labels. A hand in white boxing hand wraps reaches in and takes one box. Quiet fridge hum. [STYLE]
+A gym bell rings. The coach smiles and says in French: "Fin de l'entraînement !" The woman, out of breath, smiles and taps gloves with him. Bright sunlight from the windows. [STYLE]
 ```
 
-## PLAN 7 : Carte finale (3 s)
-Fond noir, logo Chef2Box, phrase :
-**« Le dernier round se joue dans l'assiette. »**
+## PLAN 5 : Vestiaire (5 s, son ambiant)
+```
+Bright, clean locker room with light wood and white tiles, daylight. The same woman sits on a bench, unwraps her hand wraps, drinks from a water bottle and zips her sports bag. Ambient sound: a locker door closing, a distant shower running, footsteps. [STYLE]
+```
+
+## PLAN 6 : Le frigo (4 s, son ambiant)
+**À filmer toi-même au téléphone**, ou à générer depuis ta photo des box (image to video) : l'IA ne sait pas reproduire ton logo et tes étiquettes.
+```
+(image to video, from the photo of the labeled Chef2Box boxes) Bright home kitchen in the late afternoon, a fridge door opens, the fridge light reveals neatly stacked kraft meal boxes with labels, a woman's hand takes one box. Quiet fridge hum. [STYLE]
+```
+
+## PLAN 7 : Le repas (5 s, son ambiant)
+**À filmer toi-même**, ou à générer depuis une photo d'un de tes plats (par exemple le bowl saumon).
+```
+(image to video, from the photo of the dish) Top-down shot of an open meal box on a light wooden table in warm afternoon sunlight, a fork gently picks up a bite. Soft ambient kitchen sound. [STYLE]
+```
+
+## PLAN 8 : Carte finale (3 s)
+Fond crème ou photo du plat floutée, logo Chef2Box.
+Texte optionnel : **« Le dernier round se joue dans l'assiette. »**
 (À faire au montage, je te la prépare en image.)
 
 ---
 
 ## Montage (CapCut)
-- Musique : tension lente au début, montée sur le sac de frappe, silence au vestiaire, note douce au frigo.
-- Sous-titres en blanc, en bas, comme un film.
-- Coupe sèche entre « Mauvaise réponse. » et le frigo.
+- Musique : rythmée pendant l'entraînement, plus douce à partir du vestiaire.
+- Pas de sous-titres sauf pour les consignes du coach.
+- Coupes sur le rythme de la musique.
 
 ## Test avant de payer le film complet
-Générer seulement les plans **3**, **5** et **6** : le conseil, la réplique culte et le frigo.
+Générer seulement les plans **2** et **4** (la boxeuse et le coach) : c'est là qu'on voit si les personnages et l'ambiance sont réussis. Les plans 6 et 7 peuvent être filmés pour de vrai.
