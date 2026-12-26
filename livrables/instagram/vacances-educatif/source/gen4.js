@@ -27,13 +27,13 @@ const S=[
 page(fond('r-1.jpg'),`<div style="position:absolute;inset:0;background:linear-gradient(rgba(18,14,10,.72),rgba(18,14,10,.2) 55%,rgba(18,14,10,.7))"></div>${hd('NUTRITION',1)}
 <div class="sh" style="position:absolute;left:66px;right:60px;top:130px;font-weight:900;font-size:120px;line-height:1.12;letter-spacing:-4px">4 RÉFLEXES<br>NUTRITION<br>POUR BIEN<br>DÉMARRER <span style="color:#f1d7a4">2027.</span></div>
 <div class="sh" style="position:absolute;left:72px;bottom:90px;font-weight:600;font-size:40px">Sans régime, sans interdit →</div>`),
-slide(2,'RÉFLEXE 01',null,'Œufs au plat dans une poêle en fonte','DES PROTÉINES<br><em>À CHAQUE REPAS.</em>',
+slide(2,'RÉFLEXE 01','r-2.jpg','Œufs au plat dans une poêle en fonte','DES PROTÉINES<br><em>À CHAQUE REPAS.</em>',
  `Elles rassasient le plus. Vise <i>environ 30 g par repas</i>, réparties sur la journée plutôt que tout le soir.<div class="chips"><span>100 g de poulet = 31 g</span><span>2 œufs = 13 g</span><span>1 yaourt grec = 15 g</span></div>`),
-slide(3,'RÉFLEXE 02',null,'Une table avec plusieurs petites assiettes','2 REPAS OU 5 ?<br><em>C’EST TOI<br>QUI CHOISIS.</em>',
+slide(3,'RÉFLEXE 02','r-3.jpg','Une table avec plusieurs petites assiettes','2 REPAS OU 5 ?<br><em>C’EST TOI<br>QUI CHOISIS.</em>',
  `Pour le poids, <b>c’est le total de la journée qui compte</b>, pas le nombre de repas.<div style="margin-top:22px;font-size:32px">→ Faim souvent ? <b>Petits repas réguliers.</b><br>→ Tu préfères moins souvent ? <b>2 à 3 vrais repas.</b></div><div style="margin-top:18px"><i>Choisis le rythme que tu peux tenir.</i></div>`),
 slide(4,'RÉFLEXE 03','r-4.jpg','','N’ATTENDS PAS<br><em>D’ÊTRE AFFAMÉ.</em>',
  `Le craquage arrive souvent quand <b>la faim est trop forte.</b> Plus de 5 h entre deux repas ? <i>Prévois une collation :</i><div class="chips"><span>Yaourt grec</span><span>Œuf dur</span><span>Fruit + poignée d’amandes</span></div>`),
-slide(5,'RÉFLEXE 04',null,'Une main qui écrit une liste, avec un café','DÉCIDE AVANT<br><em>D’AVOIR FAIM.</em>',
+slide(5,'RÉFLEXE 04','r-5.jpg','Une main qui écrit une liste, avec un café','DÉCIDE AVANT<br><em>D’AVOIR FAIM.</em>',
  `Quand on choisit affamé, au dernier moment, on prend <b>le plus rapide, pas le plus adapté.</b><div style="margin-top:18px"><i>10 minutes le dimanche</i> pour prévoir tes repas de la semaine = moins de décisions sous pression.</div>`),
 page('',`${hd('À RETENIR',6)}<div class="h">LES 4 RÉFLEXES.</div>
 <div style="position:absolute;left:72px;right:72px;top:320px">${row('01','Des protéines à chaque repas','Environ 30 g, réparties sur la journée')}${row('02','Ton rythme, tes règles','2 repas ou 5 : c’est le total qui compte')}${row('03','N’attends pas d’être affamé','Une collation prévue évite le craquage')}${row('04','Décide avant d’avoir faim','10 minutes le dimanche pour la semaine')}</div>
