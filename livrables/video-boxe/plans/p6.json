@@ -1,0 +1,21 @@
+{
+ "model": "gemini-omni-1.2-flash",
+ "response_format": {
+  "type": "video",
+  "aspect_ratio": "9:16",
+  "resolution": "720p",
+  "duration": "6s",
+  "delivery": "uri"
+ },
+ "input": [
+  {
+   "type": "image",
+   "data": "(photo de référence, voir livrables/instagram/photos)",
+   "mime_type": "image/jpeg"
+  },
+  {
+   "type": "text",
+   "text": "Use this photo as the exact reference for the meal boxes: kraft meal boxes with clear lids and printed labels, keep them identical. Scene: a bright home kitchen in the late afternoon. A fridge door opens towards the camera, the fridge light reveals these meal boxes neatly stacked on the shelves. A woman's hand with a beige hoodie sleeve reaches in, takes one box and closes the fridge. Medium close shot. Audio: fridge door opening, quiet fridge hum, the box sliding off the shelf. Audio: natural realistic ambient sound only. No dialogue, no voices, no speech, no music. Realistic documentary feel, bright and warm natural daylight, shot on 35mm film, subtle film grain, warm tones, realistic, no text, no subtitles, no logos, no camera equipment visible."
+  }
+ ]
+}

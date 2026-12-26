@@ -1,0 +1,21 @@
+{
+ "model": "gemini-omni-1.2-flash",
+ "response_format": {
+  "type": "video",
+  "aspect_ratio": "9:16",
+  "resolution": "720p",
+  "duration": "6s",
+  "delivery": "uri"
+ },
+ "input": [
+  {
+   "type": "image",
+   "data": "(photo de référence, voir livrables/instagram/photos)",
+   "mime_type": "image/jpeg"
+  },
+  {
+   "type": "text",
+   "text": "Use this photo as the exact reference for the dish: keep the same bowl and the same food, identical ingredients and colors. Scene: the open meal box on a light wooden table in warm late afternoon sunlight, top-down shot, very slow push-in. A woman's hand with a beige hoodie sleeve picks up a bite with a fork. Gentle steam. Audio: soft ambient kitchen sound, the fork touching the bowl. Audio: natural realistic ambient sound only. No dialogue, no voices, no speech, no music. Realistic documentary feel, bright and warm natural daylight, shot on 35mm film, subtle film grain, warm tones, realistic, no text, no subtitles, no logos, no camera equipment visible."
+  }
+ ]
+}
