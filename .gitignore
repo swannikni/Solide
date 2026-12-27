@@ -9,3 +9,12 @@ out
 
 # Copié depuis node_modules au build (lecteur de codes-barres)
 public/zxing
+
+# Ruflo local secrets and runtime data
+.env.*.local
+.claude-flow/data/
+.claude-flow/logs/
+.claude-flow/sessions/
+
+# Ruflo mémoire locale
+.swarm/
