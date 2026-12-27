@@ -18,3 +18,6 @@ public/zxing
 
 # Ruflo mémoire locale
 .swarm/
+.claude-flow/mods/session.json
+.claude-flow/protector-mod/
+.claude-flow/console/
