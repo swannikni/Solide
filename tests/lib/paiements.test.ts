@@ -80,7 +80,11 @@ describe("periodeDuMois : semaines rattachées au mois de leur lundi", () => {
   // admin/paiements/bilan/page.tsx, qui valide le mois avec
   // /^\d{4}-(0[1-9]|1[0-2])$/ avant l'appel → bug latent, non atteignable
   // aujourd'hui. Comportement voulu : lever une erreur pour un mois invalide.
-  it.todo("BUG présumé : periodeDuMois('2026-13') / periodeDuMois('') bouclent à l'infini (paiements.ts l.41)");
+  it("mois invalide : erreur au lieu d'une boucle infinie", () => {
+    for (const m of ["2026-13", "2026-00", "", "2026-1", "abc", "2026-12-01"]) {
+      expect(() => periodeDuMois(m)).toThrow(/Mois invalide/);
+    }
+  });
 });
 
 describe("lundiDe", () => {
@@ -141,23 +145,20 @@ describe("prixSemaine : prix par jour depuis le 02/11/2026 (sans offre perso)", 
     expect(prixSemaine(semaine({ formule: 2, jours1: 3, jours2: 2 }), TARIFS_DEFAUT, null)).toBe(930);
   });
   it("remise sur repas + suppléments + collations, pas sur la livraison", () => {
-    // repas (690 + 1290)/5 = 396 ; supplément 1 × 690/5 = 138 ; collations 75
-    // (396 + 138 + 75) × 0,9 = 548,1 → 548 ; + livraison 30 = 578
+    // repas (690 + 1290)/5 = 396 ; supplément 1 × 1290/10 = 129 (formule midi + soir) ; collations 75
+    // (396 + 129 + 75) × 0,9 = 540 ; + livraison 30 = 570
     const s = semaine({ jours: 3, formule: 2, jours1: 1, jours2: 1, supplement: 1, collations: 75, remise: 10, livraison: 30 });
-    expect(prixSemaine(s, TARIFS_DEFAUT, null)).toBe(578);
+    expect(prixSemaine(s, TARIFS_DEFAUT, null)).toBe(570);
   });
   it("remise bornée 0-100", () => {
     expect(prixSemaine(semaine({ jours1: 5, jours2: 0, remise: 150, livraison: 50 }), TARIFS_DEFAUT, null)).toBe(50);
     expect(prixSemaine(semaine({ jours1: 5, jours2: 0, remise: -10 }), TARIFS_DEFAUT, null)).toBe(690);
   });
-  it("À CONFIRMER par le gérant : le supplément (boîte en plus) est facturé un_repas / 5 = 138 DH même en formule midi + soir", () => {
-    // paiements.ts l.98 : supplement × tarifs.un_repas / 5, quelle que soit la formule.
-    // L'ancien chemin (l.101) facture base / (5 × formule) = 1290 / 10 = 129 en formule 2.
-    // Ce test fige le comportement actuel ; règle métier ambiguë.
+  it("boîte en plus au prix d'un repas de la formule : 138 DH (1 repas), 129 DH (midi + soir) — confirmé par le gérant", () => {
     const f1 = prixSemaine(semaine({ jours1: 5, jours2: 0, supplement: 1 }), TARIFS_DEFAUT, null);
     const f2 = prixSemaine(semaine({ formule: 2, jours1: 0, jours2: 5, supplement: 1 }), TARIFS_DEFAUT, null);
     expect(f1).toBe(690 + 138);
-    expect(f2).toBe(1290 + 138);
+    expect(f2).toBe(1290 + 129);
   });
   it("sans jours1/jours2 (anciennes données) : ancien calcul à la semaine", () => {
     expect(prixSemaine(semaine({ formule: 2 }), TARIFS_DEFAUT, null)).toBe(1290);
@@ -177,8 +178,12 @@ describe("prixSemaine : ancien calcul (avant le 02/11/2026 ou offre perso)", () 
   it("offre perso : remplace le tarif, même après le 02/11/2026", () => {
     expect(prixSemaine(semaine({ jours1: 5, jours2: 0, supplement: 1 }), TARIFS_DEFAUT, 600)).toBe(600 + 120);
   });
-  it("À CONFIRMER par le gérant : dans l'ancien calcul la remise ne porte que sur les collations, pas sur le forfait", () => {
-    // paiements.ts l.101 : avecRemise() n'enveloppe que s.collations.
+  it("offre perso : la remise porte sur le total (offre + supplément + collations), pas sur la livraison — confirmé par le gérant", () => {
+    // (600 + 120 + 80) × 0,9 = 720 ; + livraison 20 = 740
+    const p = prixSemaine(semaine({ jours1: 5, jours2: 0, supplement: 1, collations: 80, remise: 10, livraison: 20 }), TARIFS_DEFAUT, 600);
+    expect(p).toBe(740);
+  });
+  it("anciennes semaines au forfait (avant le 02/11/2026, sans offre) : inchangé, remise sur les collations seulement", () => {
     const p = prixSemaine(avant({ formule: 1, remise: 10, collations: 100, livraison: 20 }), TARIFS_DEFAUT, null);
     expect(p).toBe(690 + 90 + 20);
   });

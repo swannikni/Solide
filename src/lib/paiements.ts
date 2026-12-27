@@ -37,6 +37,8 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
 // Lundis du mois (AAAA-MM) et période couverte : du premier lundi au
 // vendredi de la semaine du dernier lundi.
 export function periodeDuMois(mois: string) {
+  // Mois invalide : on refuse (sinon la recherche du premier lundi ne s'arrête jamais).
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(mois)) throw new Error(`Mois invalide : « ${mois} » (attendu AAAA-MM)`);
   const d = jour(`${mois}-01`);
   while (d.getUTCDay() !== 1) d.setUTCDate(d.getUTCDate() + 1);
   const lundis: string[] = [];
@@ -91,14 +93,21 @@ export function semainesDe(repasParJour: Map<string, RepasDuJour>): SemaineRepas
 // (prix de la semaine ÷ nombre de repas de la semaine).
 export const prixSemaine = (s: SemaineRepas, tarifs: Tarifs, offre: number | null) => {
   // Depuis le 2 novembre 2026 (sans offre perso) : prix par jour, 1/5 de la
-  // formule du jour (1 repas : 690 / 5 ; midi + soir : 1 290 / 5).
+  // formule du jour (1 repas : 690 / 5 ; midi + soir : 1 290 / 5). Boîte en
+  // plus au prix d'un repas de la formule (690 / 5 = 138 ; 1 290 / 10 = 129).
   const avecRemise = (n: number) => Math.round((n * (100 - Math.min(100, Math.max(0, s.remise ?? 0)))) / 100);
   if (offre == null && s.lundi >= DEBUT_PRIX_PAR_JOUR && s.jours1 != null && s.jours2 != null) {
     const repas = prixParJour(s.jours1, s.jours2, tarifs);
-    return avecRemise(repas + Math.round(((s.supplement ?? 0) * tarifs.un_repas) / 5) + (s.collations ?? 0)) + (s.livraison ?? 0);
+    const formule = s.formule === 2 ? tarifs.deux_repas : tarifs.un_repas;
+    const supplement = Math.round(((s.supplement ?? 0) * formule) / (5 * s.formule));
+    return avecRemise(repas + supplement + (s.collations ?? 0)) + (s.livraison ?? 0);
   }
   const base = offre ?? (s.formule === 2 ? tarifs.deux_repas : tarifs.un_repas);
-  return base + Math.round(((s.supplement ?? 0) * base) / (5 * s.formule)) + avecRemise(s.collations ?? 0) + (s.livraison ?? 0);
+  const supplement = Math.round(((s.supplement ?? 0) * base) / (5 * s.formule));
+  // Offre perso : la remise porte sur le total (hors livraison). Anciennes
+  // semaines au forfait (avant le 02/11/2026) : inchangé, remise sur les collations.
+  if (offre != null) return avecRemise(base + supplement + (s.collations ?? 0)) + (s.livraison ?? 0);
+  return base + supplement + avecRemise(s.collations ?? 0) + (s.livraison ?? 0);
 };
 
 // Prix par jour : un jour à 1 repas vaut 1/5 de la formule 1 repas, un jour

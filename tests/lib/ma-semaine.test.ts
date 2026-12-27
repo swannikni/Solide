@@ -131,9 +131,7 @@ describe("prixDemande", () => {
     expect(prixDemande(NEUF_REPAS, null, TARIFS_DEFAUT).total).toBeNull();
   });
 
-  it.fails("BUG présumé : quartier inconnu (zone null) + 10 repas → livraison offerte et total calculé au lieu de « sur devis » (null)", () => {
-    // ma-semaine.ts l.97 : `livraisonGratuite && zone !== "devis" ? 0` laisse passer zone === null.
-    // Le commentaire l.92-94 dit « offerte … dans la zone de la carte ; au-delà, sur devis ».
+  it("quartier inconnu (zone null) + 10 repas : sur devis (pas de total), comme sous 10 repas", () => {
     const p = prixDemande(DIX_REPAS, null, TARIFS_DEFAUT);
     expect(p.prixLivraison).toBeNull();
     expect(p.total).toBeNull();

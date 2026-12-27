@@ -94,7 +94,7 @@ export function prixDemande(
   // de la carte ; au-delà, sur devis.
   const jours = new Set([...parJour.keys(), ...collationsParJour.keys()]).size;
   const livraisonGratuite = livraisonOfferteSemaine(joursRepas - jours2, jours2);
-  const parJourLivraison = conditions.livraisonOfferte ? 0 : livraisonGratuite && zone !== "devis" ? 0 : prixZone(zone);
+  const parJourLivraison = conditions.livraisonOfferte ? 0 : livraisonGratuite && zone != null && zone !== "devis" ? 0 : prixZone(zone);
   const prixLivraison = parJourLivraison == null ? null : parJourLivraison * jours;
   return {
     livraisonGratuite,

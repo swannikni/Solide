@@ -23,3 +23,4 @@ public/zxing
 .claude-flow/console/
 .claude-flow/policy/state.json
 .claude-flow/policy/ledger-anchors.json
+.claude-flow/cost/
