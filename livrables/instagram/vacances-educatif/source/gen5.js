@@ -26,7 +26,7 @@ const row=(a,b,c)=>`<div style="display:flex;align-items:baseline;gap:26px;margi
 const big=(t,sub)=>`<div class="sh" style="position:absolute;left:66px;right:60px;top:130px;font-weight:900;font-size:104px;line-height:1.14;letter-spacing:-4px">${t}</div><div class="sh" style="position:absolute;left:72px;bottom:90px;right:240px;font-weight:600;font-size:40px;line-height:1.35">${sub}</div>`;
 const stat=(n,l)=>`<div style="font-weight:900;font-size:150px;line-height:1;letter-spacing:-5px;color:#f1d7a4">${n}</div><div style="font-weight:700;font-size:40px;margin:6px 0 22px">${l}</div>`;
 const S=[
-page(fond('m-2.jpg'),`<div style="position:absolute;inset:0;background:linear-gradient(rgba(18,14,10,.8),rgba(18,14,10,.15) 60%,rgba(18,14,10,.75))"></div>${hd('MÉDITERRANÉE',1)}${big('LE RÉGIME<br>LE PLUS ÉTUDIÉ<br>AU MONDE<br><span style="color:#f1d7a4">EST AUSSI<br>MAROCAIN.</span>','Voici ce que la science a trouvé →')}`),
+page(fond('m-11.jpg'),`<div style="position:absolute;inset:0;background:linear-gradient(rgba(18,14,10,.7),rgba(18,14,10,.38) 42%,rgba(18,14,10,.05) 62%,rgba(18,14,10,.7))"></div>${hd('MÉDITERRANÉE',1)}${big('LE RÉGIME<br>LE PLUS ÉTUDIÉ<br>AU MONDE<br><span style="color:#f1d7a4">EST AUSSI<br>MAROCAIN.</span>','Voici ce que la science a trouvé →')}`),
 slide(2,'POURQUOI ON L’ÉTUDIE','m-1.jpg','TOUT A COMMENCÉ<br><em>PAR UNE<br>ÉNIGME.</em>',
  `Dans les années 1950, des chercheurs remarquent que <b>les peuples de la Méditerranée font beaucoup moins d’infarctus</b>, avec une cuisine pourtant riche en huile.<div style="margin-top:18px">Depuis, des milliers d’études. Sur <b>1,5 million de personnes</b>, ceux qui mangent le plus méditerranéen <i>vivent plus longtemps.</i></div>`,800),
 slide(3,'BIENFAIT 01 · LE CŒUR','m-3.jpg','',
