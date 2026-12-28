@@ -5,15 +5,15 @@ const L='data:image/png;base64,'+b64('/home/user/Solide/livrables/instagram/vos-
 const css=bg=>`*{margin:0}body{width:1080px;height:1920px;position:relative;font-family:Poppins;color:#fff;background:url(data:image/jpeg;base64,${b64(bg)}) center/cover}
 .k{position:absolute;left:80px;top:250px;font-weight:600;font-size:30px;letter-spacing:7px;color:#f1d7a4}
 .l{position:absolute;right:80px;top:235px;width:110px}
-.t{position:absolute;left:76px;right:200px;top:310px;font-weight:900;line-height:.95;letter-spacing:-3px;text-shadow:0 6px 30px rgba(0,0,0,.5)}
+.t{position:absolute;left:76px;right:60px;top:310px;font-weight:900;line-height:.95;letter-spacing:-3px;text-shadow:0 6px 30px rgba(0,0,0,.5)}
 em{font-style:normal;color:#f1d7a4}
 .s{position:absolute;left:80px;right:90px;font-weight:500;font-size:42px;line-height:1.35;color:#f6efe3;text-shadow:0 4px 20px rgba(0,0,0,.6)}.s b{color:#fff;font-weight:800}`;
 const page=(bg,g,body)=>`<!doctype html><html><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;800;900&display=block" rel="stylesheet"><style>${css(bg)}</style></head><body><div style="position:absolute;inset:0;background:${g}"></div><div class="k">ON PARLE CUISINE</div><img class="l" src="${L}">${body}<script>document.fonts.ready.then(()=>document.body.dataset.ok=1)</script></body></html>`;
 const S={
 'story-1-question.jpg':page('bg-reponse.jpg','linear-gradient(rgba(18,14,10,.82),rgba(18,14,10,.45) 40%,rgba(18,14,10,.15) 60%,rgba(18,14,10,.5))',
- `<div class="t" style="font-size:92px;line-height:1.02;letter-spacing:-2px">Le plat marocain<br>de ta maman que<br>tu pourrais manger<br><em>tous les jours ?</em> 🫶</div>`),
+ `<div class="t" style="font-size:92px;line-height:1.02;letter-spacing:-2px">Le plat marocain<br>de ta maman<br>que tu pourrais<br>manger <em>tous<br>les jours ?</em> 🫶</div>`),
 'story-2-post.jpg':page('bg-quiz.jpg','linear-gradient(rgba(18,14,10,.82),rgba(18,14,10,.4) 40%,rgba(18,14,10,.1) 60%,rgba(18,14,10,.5))',
- `<div class="t" style="font-size:92px;line-height:1.02;letter-spacing:-2px">Bonne nouvelle :<br>cette cuisine est<br><em>l’une des plus saines<br>au monde.</em></div>
+ `<div class="t" style="font-size:92px;line-height:1.02;letter-spacing:-2px">Bonne nouvelle :<br>cette cuisine est<br><em>l’une des plus<br>saines au monde.</em></div>
   <div class="s" style="top:820px">On t’explique pourquoi dans notre dernier post 👇</div>`)};
 (async()=>{const br=await chromium.launch();const p=await br.newPage({viewport:{width:1080,height:1920}});
 for(const [f,h] of Object.entries(S)){await p.setContent(h,{waitUntil:'networkidle'});await p.waitForSelector('body[data-ok]');await p.screenshot({path:f,type:'jpeg',quality:92});}
