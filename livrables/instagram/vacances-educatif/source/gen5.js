@@ -23,24 +23,23 @@ const N=7, hd=(k,n)=>`<div class="k">${k}</div><div class="p">${n}/${N}</div>`;
 const fond=img=>`background-image:url(${bg(img)})`;
 const slide=(n,k,img,titre,corps,top=780)=>page(fond(img),`<div class="top"></div><div class="bot"></div>${hd(k,n)}<div class="h sh">${titre}</div><div class="t sh" style="top:${top}px">${corps}</div>`);
 const row=(a,b,c)=>`<div style="display:flex;align-items:baseline;gap:26px;margin-bottom:30px"><span style="color:#f1d7a4;font-weight:800;font-size:40px">${a}</span><div><b style="font-size:40px">${b}</b><div style="font-size:29px;color:#f6efe3;font-weight:500;margin-top:4px">${c}</div></div></div>`;
+const big=(t,sub)=>`<div class="sh" style="position:absolute;left:66px;right:60px;top:130px;font-weight:900;font-size:104px;line-height:1.14;letter-spacing:-4px">${t}</div><div class="sh" style="position:absolute;left:72px;bottom:90px;right:240px;font-weight:600;font-size:40px;line-height:1.35">${sub}</div>`;
 const S=[
-page(fond('m-1.jpg'),`<div style="position:absolute;inset:0;background:linear-gradient(rgba(18,14,10,.75),rgba(18,14,10,.25) 55%,rgba(18,14,10,.75))"></div>${hd('NOTRE CUISINE',1)}
-<div class="sh" style="position:absolute;left:66px;right:60px;top:130px;font-weight:900;font-size:100px;line-height:1.14;letter-spacing:-4px">POURQUOI<br>ON CUISINE<br><span style="color:#f1d7a4">MÉDITERRANÉEN&nbsp;?</span></div>
-<div class="sh" style="position:absolute;left:72px;bottom:90px;right:240px;font-weight:600;font-size:38px;line-height:1.35">Pas un régime. Une façon de manger →</div>`),
-slide(2,'RAISON 01','m-2.jpg','LE GOÛT<br><em>D’ABORD.</em>',
- `Huile d’olive, citron, ail, herbes fraîches, épices : <b>le goût vient des ingrédients</b>, pas d’un excès de sauce, de sucre ou de friture.<div class="chips"><span>Huile d’olive</span><span>Citron</span><span>Cumin · paprika</span><span>Coriandre · persil</span></div>`),
-slide(3,'RAISON 02','m-3.jpg','RECONNUE<br><em>POUR LA SANTÉ.</em>',
- `C’est l’une des façons de manger <b>les plus étudiées au monde.</b><div style="margin-top:18px">Dans l’étude PREDIMED (7 447 personnes), elle a réduit d’<i>environ 30 %</i> les infarctus et AVC, par rapport à un régime pauvre en graisses.</div>`),
-slide(4,'RAISON 03','m-4.jpg','AUCUN INTERDIT,<br><em>BEAUCOUP<br>DE VARIÉTÉ.</em>',
- `Légumes, légumineuses, céréales, poisson, volaille, œufs, laitages… <b>Plus c’est varié, plus tu couvres tes besoins</b>, et moins tu te lasses.<div class="chips"><span>Lentilles · pois chiches</span><span>Poisson · poulet</span><span>Légumes à volonté</span></div>`,820),
-slide(5,'RAISON 04','m-5.jpg','AU RYTHME<br><em>DES SAISONS.</em>',
- `Un légume de saison a <b>plus de goût</b>, il est plus frais et coûte moins cher.<div style="margin-top:18px">En hiver au Maroc : <i>oranges, clémentines, carottes, navets, fenouil, chou-fleur.</i></div>`),
-slide(6,'RAISON 05','m-6.jpg','ET ÇA VIENT<br><em>D’ICI.</em>',
- `En 2010, <b>le Maroc</b> fait partie des pays qui ont fait inscrire la diète méditerranéenne au <b>patrimoine immatériel de l’UNESCO.</b><div style="margin-top:18px"><i>Huile d’olive, pois chiches, lentilles, épices :</i> c’est déjà notre cuisine.</div>`),
-page('',`${hd('À RETENIR',7)}<div class="h">5 RAISONS.</div>
-<div style="position:absolute;left:72px;right:72px;top:320px">${row('01','Le goût','Il vient des ingrédients, pas des excès')}${row('02','La santé','L’une des façons de manger les plus étudiées')}${row('03','La variété','Aucun interdit, tous les groupes d’aliments')}${row('04','Les saisons','Plus de goût, plus frais, moins cher')}${row('05','Nos racines','Le Maroc, terre méditerranéenne')}</div>
-<div style="position:absolute;left:72px;right:72px;top:1040px;padding-top:26px;border-top:2px solid rgba(241,215,164,.4);font-weight:800;font-size:44px">Enregistre ce post 📌</div>
-<div class="src">Sources : Estruch et al., New England Journal of Medicine, 2018 (étude PREDIMED) ; UNESCO, Liste du patrimoine culturel immatériel, 2010 (diète méditerranéenne).</div>`),
+page(fond('m-2.jpg'),`<div style="position:absolute;inset:0;background:linear-gradient(rgba(18,14,10,.8),rgba(18,14,10,.15) 60%,rgba(18,14,10,.75))"></div>${hd('MÉDITERRANÉE',1)}${big('LE RÉGIME<br>LE PLUS ÉTUDIÉ<br>AU MONDE<br><span style="color:#f1d7a4">EST AUSSI MAROCAIN.</span>','Et tu le manges peut-être déjà →')}`),
+slide(2,'01 · LE GRAS N’EST PAS L’ENNEMI','m-1.jpg','TU AS DROIT<br><em>À L’HUILE<br>D’OLIVE.</em>',
+ `Dans la grande étude PREDIMED, des familles recevaient <b>1 litre d’huile d’olive par semaine.</b><div style="margin-top:18px">Résultat : <i>environ 30 % d’infarctus et d’AVC en moins</i> que le groupe à qui l’on avait conseillé de manger moins gras.</div>`,820),
+slide(3,'02 · LE GOÛT, C’EST LA RÈGLE','m-6.jpg','ICI, MANGER<br>SAIN N’EST<br><em>JAMAIS FADE.</em>',
+ `Citron, cumin, coriandre, ail, paprika, une pointe de ras el hanout…<div style="margin-top:18px"><b>Le plaisir n’est pas un écart :</b> c’est ce qui te fait tenir. <i>On garde longtemps ce qu’on aime manger.</i></div>`,820),
+slide(4,'03 · RIEN N’EST INTERDIT','m-4.jpg','PAIN, FROMAGE,<br><em>VIANDE ?<br>OUI.</em>',
+ `Pas de liste noire, juste <b>un ordre de priorité :</b><div style="margin-top:16px;font-size:33px">→ <b>Tous les jours :</b> légumes, légumineuses, céréales, huile d’olive<br>→ <b>Souvent :</b> poisson, volaille, œufs, laitages<br>→ <b>Parfois :</b> viande rouge, sucreries</div>`,820),
+slide(5,'04 · C’EST DÉJÀ TA CUISINE','m-5.jpg','TU NE CHANGES<br>PAS DE CUISINE.<br><em>TU LA REMETS<br>AU CENTRE.</em>',
+ `<div class="chips" style="margin-top:0"><span>Zaalouk</span><span>Harira</span><span>Salade marocaine</span><span>Tajine de légumes</span><span>Lentilles</span><span>Pois chiches</span></div><div style="margin-top:22px">Le Maroc a fait inscrire la diète méditerranéenne au <b>patrimoine de l’UNESCO</b> en 2010.</div>`,880),
+slide(6,'05 · LE MARCHÉ DÉCIDE','m-3.jpg','DE SAISON,<br><em>C’EST MEILLEUR.<br>ET MOINS CHER.</em>',
+ `Cueilli à maturité, un produit de saison a <b>plus de goût</b> et voyage moins.<div style="margin-top:18px">En ce moment au Maroc : <i>avocats, oranges, clémentines, carottes, fenouil, chou-fleur.</i></div>`,860),
+page('',`${hd('PAR OÙ COMMENCER',7)}<div class="h" style="font-size:84px">CETTE SEMAINE,<br><em>ESSAIE ÇA :</em></div>
+<div style="position:absolute;left:72px;right:72px;top:400px">${row('01','Huile d’olive à la place du beurre','Pour cuire, assaisonner, finir un plat')}${row('02','Des légumes à chaque repas','Crus, cuits, en salade, en tajine')}${row('03','Des légumineuses 2 fois','Lentilles, pois chiches, haricots')}${row('04','Du poisson 1 à 2 fois','Sardines, thon, merlan')}</div>
+<div style="position:absolute;left:72px;right:240px;top:1000px;padding-top:24px;border-top:2px solid rgba(241,215,164,.4);font-weight:800;font-size:40px;line-height:1.3">Pas un régime de 3 semaines.<br><span style="color:#f1d7a4">Une façon de manger pour la vie.</span></div>
+<div class="src" style="bottom:56px">Sources : Estruch et al., NEJM, 2018 (PREDIMED) ; UNESCO, patrimoine culturel immatériel, 2010.</div>`),
 ];
 const OUT='/home/user/Solide/livrables/instagram/vacances-educatif/04-mediterraneen';
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1080,height:1350}});fs.mkdirSync(OUT,{recursive:true});
