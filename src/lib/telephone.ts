@@ -23,3 +23,10 @@ export function numeroValide(telephone: string | null | undefined): boolean {
   c = c.slice(connu[0].length).replace(/^0/, "");
   return connu[1].includes(c.length);
 }
+
+// Numéro pour un lien wa.me : chiffres internationaux (06… → 2126…), ou null.
+export function numeroWhatsApp(telephone: string | null | undefined): string | null {
+  if (!numeroValide(telephone)) return null;
+  const n = (telephone ?? "").replace(/\D/g, "").replace(/^00/, "").replace(/^0(?=[5-7])/, "212");
+  return n.length >= 9 && n.length <= 15 ? n : null;
+}

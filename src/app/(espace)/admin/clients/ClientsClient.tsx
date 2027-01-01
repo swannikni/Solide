@@ -132,6 +132,7 @@ export interface FicheResume {
   gamme?: "bien_manger" | "performance" | null; // inscrit depuis le site « Bien manger »
   dernier: string | null;
   vu_le?: string | null; // dernière ouverture de son lien
+  created_at?: string; // arrivée de la fiche
 }
 
 // Un repas de la semaine (planning de la cuisine), pour « Clients de la semaine ».
