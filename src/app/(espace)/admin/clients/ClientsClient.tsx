@@ -108,7 +108,7 @@ function messageProspect(q: Questionnaire) {
     q.calories != null
       ? ` Votre bilan : ${q.calories} kcal par jour, dont ${q.proteines} g de protéines${q.palier ? ` (palier ${q.palier.slice(1)})` : ""}.`
       : "";
-  return `Bonjour ${prenom}, c'est l'équipe Chef2Box 👋 Merci d'avoir fait votre bilan sur chef2box.com !${bilan} Nos repas sont calculés sur ces besoins et livrés chaque matin à Marrakech. Voulez-vous démarrer lundi ? Formule midi ou midi + soir ?`;
+  return `Bonjour ${prenom}, c'est l'équipe Chef2Box 👋 Merci d'avoir fait votre bilan sur chef2box.com !${bilan} Nos repas sont calculés sur ces besoins et livrés chaque matin à Marrakech. Voulez-vous démarrer lundi ? Formule 1 repas ou 2 repas par jour ?`;
 }
 
 // Fiche client de la cuisine (table application_personnes), avec la date
@@ -365,7 +365,7 @@ export function ClientsClient({
   }
   const messageRelance = (fc: FicheResume) => {
     const jour = new Date(`${relance!.lundi}T12:00:00Z`).toLocaleDateString("fr-FR", { day: "numeric", month: "long", timeZone: "UTC" });
-    return `Bonjour ${fc.nom.trim().split(/\s+/)[0]} 👋 La semaine du ${jour} est ouverte chez Chef2Box ! Choisis tes repas (midi, soir) ici, avec le menu et le prix : ${window.location.origin}/ma-semaine/${fc.jeton} (modifiable jusqu'à la veille 22 h)`;
+    return `Bonjour ${fc.nom.trim().split(/\s+/)[0]} 👋 La semaine du ${jour} est ouverte chez Chef2Box ! Choisis tes repas (1 ou 2 par jour) ici, avec le menu et le prix : ${window.location.origin}/ma-semaine/${fc.jeton} (modifiable jusqu'à la veille 22 h)`;
   };
 
   // Le menu du lien s'ouvre ; le lien est créé tout de suite s'il n'existe
@@ -483,7 +483,7 @@ export function ClientsClient({
     const lien = lienDe(fc);
     if (!lien) return;
     const prenom = fc.nom.trim().split(/\s+/)[0];
-    const message = `Bonjour ${prenom} 👋 Voici ton espace Chef2Box : tu y commandes tes repas (midi, soir) avec le menu et le prix, tu modifies jusqu'à la veille 22 h et tu suis tes paiements. Garde ce lien : ${lien}`;
+    const message = `Bonjour ${prenom} 👋 Voici ton espace Chef2Box : tu y commandes tes repas (1 ou 2 par jour) avec le menu et le prix, tu modifies jusqu'à la veille 22 h et tu suis tes paiements. Garde ce lien : ${lien}`;
     const numero = numeroWhatsApp(fc.telephone);
     window.open(numero.length >= 9 ? `https://wa.me/${numero}?text=${encodeURIComponent(message)}` : `https://wa.me/?text=${encodeURIComponent(message)}`, "_blank");
   }
@@ -667,7 +667,7 @@ export function ClientsClient({
     setEnCoursSem(cle);
     try {
       if (existant) {
-        if (!confirm(`Enlever le repas du ${service === "dejeuner" ? "midi" : "soir"} de ${nom} (${jour}) ?`)) return;
+        if (!confirm(`Enlever le ${service === "dejeuner" ? "repas 1" : "repas 2"} de ${nom} (${jour}) ?`)) return;
         const { error } = await supabase
           .from(existant.clientId ? "application_commandes" : "application_cuisine_extras")
           .delete()
@@ -993,7 +993,7 @@ export function ClientsClient({
                     {tous.length} client{tous.length > 1 ? "s" : ""} · {total()} repas
                     <span className="font-normal text-c2b-muted">
                       {" "}
-                      (☀️ {total("dejeuner")} · 🌙 {total("diner")})
+                      (1️⃣ {total("dejeuner")} · 2️⃣ {total("diner")})
                     </span>
                   </p>
                   {ajoutSem ? (
@@ -1108,8 +1108,8 @@ export function ClientsClient({
                                   >
                                     <p className="text-[10px] font-bold">{JOURS_COURTS[i]}</p>
                                     <p className="text-[11px] leading-tight">
-                                      {midi ? `☀️${midi.quantite > 1 ? `×${midi.quantite}` : ""}` : ""}
-                                      {soir ? `🌙${soir.quantite > 1 ? `×${soir.quantite}` : ""}` : ""}
+                                      {midi ? `1️⃣${midi.quantite > 1 ? `×${midi.quantite}` : ""}` : ""}
+                                      {soir ? `2️⃣${soir.quantite > 1 ? `×${soir.quantite}` : ""}` : ""}
                                       {!midi && !soir ? "—" : ""}
                                     </p>
                                   </div>
@@ -1187,9 +1187,9 @@ export function ClientsClient({
                                                     onBlur={(e) => changerQuantiteSemaine(fc, d, sv, Number(e.target.value) || 0)}
                                                     onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
                                                     className="w-9 bg-transparent text-center text-sm font-bold text-c2b-green outline-none"
-                                                    aria-label={`${sv === "dejeuner" ? "Midi" : "Soir"} ${JOURS_COURTS[i]}`}
+                                                    aria-label={`${sv === "dejeuner" ? "Repas 1" : "Repas 2"} ${JOURS_COURTS[i]}`}
                                                   />
-                                                  <span className="text-xs">{sv === "dejeuner" ? "☀️" : "🌙"}</span>
+                                                  <span className="text-xs">{sv === "dejeuner" ? "1️⃣" : "2️⃣"}</span>
                                                   <button
                                                     disabled={attente || q >= 100}
                                                     onClick={() => changerQuantiteSemaine(fc, d, sv, q + 1)}
@@ -1226,7 +1226,7 @@ export function ClientsClient({
                                                     : "border-c2b-green/15 bg-white text-c2b-muted"
                                                 }`}
                                               >
-                                                {sv === "dejeuner" ? "☀️ Midi" : "🌙 Soir"} {actif ? "✓" : ""}
+                                                {sv === "dejeuner" ? "1️⃣ Repas 1" : "2️⃣ Repas 2"} {actif ? "✓" : ""}
                                               </button>
                                             );
                                           })}

@@ -219,7 +219,7 @@ export function RecettesClient({ jours, aujourdhui }: { jours: JourPlanning[]; a
                       actif ? (sv === "dejeuner" ? "bg-amber-400 text-amber-950" : "bg-indigo-500 text-white") : "border border-c2b-green/15 bg-white text-c2b-green"
                     }`}
                   >
-                    {sv === "dejeuner" ? "☀️" : "🌙"} {n}
+                    {sv === "dejeuner" ? "1️⃣" : "2️⃣"} {n}
                     {rec && <span className="block truncate text-[9px] font-semibold opacity-80">{rec.nom}</span>}
                   </button>
                 );
@@ -230,7 +230,7 @@ export function RecettesClient({ jours, aujourdhui }: { jours: JourPlanning[]; a
         {jourSource && serviceSource && (
           <p className="text-xs text-c2b-muted first-letter:uppercase">
             {new Date(`${dateSource}T12:00:00Z`).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })} ·{" "}
-            {serviceSource === "dejeuner" ? "midi" : "soir"} · plat : <strong className="text-c2b-green">{platSource || "non renseigné"}</strong>
+            {serviceSource === "dejeuner" ? "repas 1" : "repas 2"} · plat : <strong className="text-c2b-green">{platSource || "non renseigné"}</strong>
             {platSource && !recetteDuPlat(platSource) && " (pas de fiche : cherchez-la ci-dessous)"}
           </p>
         )}

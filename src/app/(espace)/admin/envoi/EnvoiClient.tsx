@@ -137,7 +137,7 @@ export function EnvoiClient({
   const lignesMenu = jours
     .map((d) => {
       const m = menu[d];
-      const parts = [m?.dejeuner && `☀️ ${m.dejeuner}`, m?.diner && `🌙 ${m.diner}`].filter(Boolean);
+      const parts = [m?.dejeuner && `1️⃣ ${m.dejeuner}`, m?.diner && `2️⃣ ${m.diner}`].filter(Boolean);
       return parts.length ? `• ${jourCourt(d).charAt(0).toUpperCase()}${jourCourt(d).slice(1)} : ${parts.join(" · ")}` : null;
     })
     .filter(Boolean) as string[];

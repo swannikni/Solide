@@ -42,7 +42,7 @@ const propre = (t: string) =>
     .replace(/[“”]/g, '"')
     .replace(/[‘’]/g, "'")
     .replace(/ | /g, " ")
-    .replace(/⚠️|☀️|🌙/g, "");
+    .replace(/⚠️|☀️|🌙|1️⃣|2️⃣/g, "");
 
 function rendre(JsPdf: typeof JsPDF, f: FicheRecettePdf, logo: { data: string; ratio: number } | null | undefined, k: number) {
   const doc = new JsPdf({ unit: "mm", format: "a4" });

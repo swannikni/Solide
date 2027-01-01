@@ -59,8 +59,8 @@ const whatsappValide = (t: string) => {
 };
 
 const SERVICES: { cle: Service; libelle: string; icone: string; allume: string }[] = [
-  { cle: "dejeuner", libelle: "Midi", icone: "☀️", allume: "bg-amber-400 text-amber-950 border-amber-400" },
-  { cle: "diner", libelle: "Soir", icone: "🌙", allume: "bg-indigo-500 text-white border-indigo-500" },
+  { cle: "dejeuner", libelle: "Repas 1", icone: "1️⃣", allume: "bg-amber-400 text-amber-950 border-amber-400" },
+  { cle: "diner", libelle: "Repas 2", icone: "2️⃣", allume: "bg-indigo-500 text-white border-indigo-500" },
 ];
 const jourLong = (date: string) =>
   new Date(`${date}T12:00:00Z`).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "short", timeZone: "UTC" });
@@ -201,7 +201,7 @@ export function MonEspaceClient({
   }
 
   async function annuler(r: RepasChoisi) {
-    if (!window.confirm(`Annuler le repas du ${jourLong(r.date)} (${r.service === "dejeuner" ? "midi" : "soir"}) ?`)) return;
+    if (!window.confirm(`Annuler le repas du ${jourLong(r.date)} (${r.service === "dejeuner" ? "repas 1" : "repas 2"}) ?`)) return;
     const d = await appeler({ action: "annuler", date: r.date, service: r.service }, cle(r));
     if (!d) return;
     setChoix((c) => {
@@ -261,7 +261,7 @@ export function MonEspaceClient({
   const lignesDe = (s: SemaineCompte) => [
     ...s.repas.map((r) => ({
       date: r.date,
-      libelle: `${r.service === "dejeuner" ? "Midi" : "Soir"}${plats[r.date]?.[r.service === "dejeuner" ? "midi" : "soir"] ? ` · ${plats[r.date]![r.service === "dejeuner" ? "midi" : "soir"]}` : ""}`,
+      libelle: `${r.service === "dejeuner" ? "Repas 1" : "Repas 2"}${plats[r.date]?.[r.service === "dejeuner" ? "midi" : "soir"] ? ` · ${plats[r.date]![r.service === "dejeuner" ? "midi" : "soir"]}` : ""}`,
       ordre: r.service === "dejeuner" ? 0 : 1,
     })),
     ...s.collations.map((c) => ({ date: c.date, libelle: `Collation · ${nomCollation(c.collation)}`, ordre: 2 })),
@@ -582,7 +582,7 @@ export function MonEspaceClient({
               <p className="font-bold">Comment commander ?</p>
               <ol className="mt-1.5 list-decimal space-y-0.5 pl-5 text-[13px] text-c2b-cream/90">
                 <li>Choisissez la semaine.</li>
-                <li>Touchez ☀️ Midi et/ou 🌙 Soir pour chaque jour où vous voulez un repas.</li>
+                <li>Touchez Repas 1 et/ou Repas 2 pour chaque jour où vous voulez un repas. Un seul repas ? Choisissez celui qui vous fait envie : les deux sont livrés ensemble, à manger quand vous voulez.</li>
                 {semaine.jours.some((j) => j.collations) && catalogue.length > 0 && (
                   <li>Envie d&apos;un petit plus ? Ajoutez une 🥣 collation (65 DH avec un repas le même jour, 75 DH seule).</li>
                 )}
@@ -603,9 +603,9 @@ export function MonEspaceClient({
             <div className="flex flex-wrap gap-1.5">
               {(
                 [
-                  ["☀️ Midi tous les jours", ["dejeuner"]],
-                  ["🌙 Soir tous les jours", ["diner"]],
-                  ["☀️🌙 Midi + soir", ["dejeuner", "diner"]],
+                  ["Repas 1 tous les jours", ["dejeuner"]],
+                  ["Repas 2 tous les jours", ["diner"]],
+                  ["Les 2 repas", ["dejeuner", "diner"]],
                 ] as const
               ).map(([libelle, services]) => (
                 <button
@@ -706,7 +706,7 @@ export function MonEspaceClient({
               {prix.jours2 > 0 && (
                 <p className="flex justify-between">
                   <span>
-                    {prix.jours2} jour{prix.jours2 > 1 ? "s" : ""} × midi + soir
+                    {prix.jours2} jour{prix.jours2 > 1 ? "s" : ""} × 2 repas
                   </span>
                   <span>{Math.round((prix.jours2 * tarifs.deux_repas) / 5)} DH</span>
                 </p>
@@ -820,7 +820,7 @@ export function MonEspaceClient({
                   <span className={`h-10 w-1.5 flex-shrink-0 rounded-full ${r.service === "dejeuner" ? "bg-amber-400" : "bg-indigo-500"}`} />
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-bold text-c2b-green first-letter:uppercase">
-                      {jourLong(r.date)} · {r.service === "dejeuner" ? "☀️ midi" : "🌙 soir"}
+                      {jourLong(r.date)} · {r.service === "dejeuner" ? "repas 1" : "repas 2"}
                     </span>
                     <span className="block truncate text-xs text-c2b-muted">
                       {attente ? "⏳ en attente de confirmation" : platDe(r) ?? "Plat du jour"}

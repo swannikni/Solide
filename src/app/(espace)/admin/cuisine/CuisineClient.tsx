@@ -153,8 +153,8 @@ interface Formulaire {
 }
 
 const SERVICES: { cle: Service; libelle: string; court: string; icone: string }[] = [
-  { cle: "dejeuner", libelle: "Midi", court: "MIDI", icone: "☀️" },
-  { cle: "diner", libelle: "Soir", court: "SOIR", icone: "🌙" },
+  { cle: "dejeuner", libelle: "Repas 1", court: "REPAS 1", icone: "1️⃣" },
+  { cle: "diner", libelle: "Repas 2", court: "REPAS 2", icone: "2️⃣" },
 ];
 const PALIERS: Palier[] = ["P1", "P2", "P3"];
 const CHAMPS_EXTRA = "id, date, repas_type, nom, palier, allergies, refus, note, quantite, adresse, lat, lng, telephone, complement";
@@ -163,9 +163,9 @@ const CHAMPS_COMMANDE = "id, client_id, date_livraison, repas_type, note, palier
 // Code couleur de la formule du jour, le même partout : midi orange, soir
 // bleu, midi + soir vert (barre moitié orange, moitié bleu).
 const FORMULES = {
-  midi: { libelle: "MIDI", barre: "bg-amber-400", fond: "bg-amber-50", badge: "bg-amber-400 text-amber-950" },
-  soir: { libelle: "SOIR", barre: "bg-indigo-500", fond: "bg-indigo-50", badge: "bg-indigo-500 text-white" },
-  deux: { libelle: "MIDI + SOIR", barre: "bg-gradient-to-b from-amber-400 from-50% to-indigo-500 to-50%", fond: "bg-emerald-50", badge: "bg-c2b-green text-c2b-cream" },
+  midi: { libelle: "REPAS 1", barre: "bg-amber-400", fond: "bg-amber-50", badge: "bg-amber-400 text-amber-950" },
+  soir: { libelle: "REPAS 2", barre: "bg-indigo-500", fond: "bg-indigo-50", badge: "bg-indigo-500 text-white" },
+  deux: { libelle: "2 REPAS", barre: "bg-gradient-to-b from-amber-400 from-50% to-indigo-500 to-50%", fond: "bg-emerald-50", badge: "bg-c2b-green text-c2b-cream" },
 } as const;
 const formuleDe = (midi: boolean, soir: boolean) => (midi && soir ? FORMULES.deux : midi ? FORMULES.midi : soir ? FORMULES.soir : null);
 // Bouton Midi / Soir allumé : à la couleur du service.
@@ -668,7 +668,7 @@ export function CuisineClient({
   const aReprendre = commandesAReprendre.length + extrasAReprendre.length;
 
   async function reprendreSemaineAvant() {
-    if (!window.confirm(`Ajouter les ${aReprendre} repas de la semaine dernière (mêmes jours, midi et soir) ? Retirez ensuite les absents.`)) return;
+    if (!window.confirm(`Ajouter les ${aReprendre} repas de la semaine dernière (mêmes jours, repas 1 et 2) ? Retirez ensuite les absents.`)) return;
     debut("reprise");
     const [rc, re] = await Promise.all([
       commandesAReprendre.length
@@ -1072,7 +1072,7 @@ export function CuisineClient({
     if (sansMacros && !window.confirm(`${sansMacros} étiquette${sansMacros > 1 ? "s" : ""} sans macros (palier non rempli). Créer le PDF quand même ?`)) return;
     const [{ CORMORANT_BOLD, DMSANS_LEGER, DMSANS_MOYEN }] = await Promise.all([import("@/lib/polices-etiquettes")]);
     const blob = genererEtiquettesPdf(JsPdf, { serif: CORMORANT_BOLD, leger: DMSANS_LEGER, moyen: DMSANS_MOYEN }, plat, etiquettes);
-    const fichier = new File([blob], `etiquettes-${date}-${s.cle === "dejeuner" ? "midi" : "soir"}.pdf`, { type: "application/pdf" });
+    const fichier = new File([blob], `etiquettes-${date}-${s.cle === "dejeuner" ? "repas1" : "repas2"}.pdf`, { type: "application/pdf" });
     // iPhone : menu de partage → « Imprimer » (ou AirDrop, Fichiers…). Sinon : ouverture du PDF.
     if (navigator.canShare?.({ files: [fichier] })) {
       try {
@@ -1130,14 +1130,14 @@ export function CuisineClient({
     if (!fc || !jeton) return;
     const lien = `${window.location.origin}/ma-semaine/${jeton}`;
     const prenom = nom.trim().split(/\s+/)[0];
-    const texteLien = `Bonjour ${prenom} 👋 Voici ton espace Chef2Box : tu y commandes tes repas (midi, soir) avec le menu et le prix, tu modifies jusqu'à la veille 22 h et tu suis tes paiements. Garde ce lien : ${lien}`;
+    const texteLien = `Bonjour ${prenom} 👋 Voici ton espace Chef2Box : tu y commandes tes repas (1 ou 2 par jour) avec le menu et le prix, tu modifies jusqu'à la veille 22 h et tu suis tes paiements. Garde ce lien : ${lien}`;
     const numero = numeroWa(telephone ?? fc.telephone);
     window.open(numero ? `https://wa.me/${numero}?text=${encodeURIComponent(texteLien)}` : `https://wa.me/?text=${encodeURIComponent(texteLien)}`, "_blank");
   }
 
   const resumeRepas = (repas: { date: string; service: Service }[], colls: CollationChoisie[] = []) =>
     [
-      ...[...repas].sort((a, b) => (a.date + a.service).localeCompare(b.date + b.service)).map((r) => `${jourCourt(r.date)} ${r.service === "dejeuner" ? "midi" : "soir"}`),
+      ...[...repas].sort((a, b) => (a.date + a.service).localeCompare(b.date + b.service)).map((r) => `${jourCourt(r.date)} ${r.service === "dejeuner" ? "repas 1" : "repas 2"}`),
       ...[...colls].sort((a, b) => a.date.localeCompare(b.date)).map((c) => `${jourCourt(c.date)} 🥣 ${nomCollation(c.collation)}`),
     ].join(", ");
 
@@ -1238,8 +1238,8 @@ export function CuisineClient({
     for (const d of jours) {
       const m = plats[d];
       lignes.push(`*${dateCourte(d, { weekday: "long", day: "numeric" })}*`);
-      lignes.push(`☀️ ${m?.dejeuner?.trim() || "—"}`);
-      lignes.push(`🌙 ${m?.diner?.trim() || "—"}`);
+      lignes.push(`1️⃣ ${m?.dejeuner?.trim() || "—"}`);
+      lignes.push(`2️⃣ ${m?.diner?.trim() || "—"}`);
       lignes.push("");
     }
     return lignes.join("\n").trim();
@@ -1453,7 +1453,7 @@ export function CuisineClient({
                 (d, sv) => coche(personneModifiee, d, sv),
                 (d, sv) => {
                   const actif = coche(personneModifiee, d, sv);
-                  if (actif && !window.confirm(`Enlever le repas du ${sv === "dejeuner" ? "midi" : "soir"} de ${personneModifiee.nom} (${dateLongue(d)}) ?`)) return;
+                  if (actif && !window.confirm(`Enlever le ${sv === "dejeuner" ? "repas 1" : "repas 2"} de ${personneModifiee.nom} (${dateLongue(d)}) ?`)) return;
                   poser(personneModifiee, d, sv, !actif);
                 }
               )}
@@ -1687,9 +1687,9 @@ export function CuisineClient({
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
                   {(
                     [
-                      ["☀️ Midi", ["dejeuner"]],
-                      ["🌙 Soir", ["diner"]],
-                      ["☀️🌙 Midi + soir", ["dejeuner", "diner"]],
+                      ["1️⃣ Repas 1", ["dejeuner"]],
+                      ["2️⃣ Repas 2", ["diner"]],
+                      ["Les 2 repas", ["dejeuner", "diner"]],
                     ] as const
                   ).map(([libelle, services]) => (
                     <button
@@ -1765,9 +1765,9 @@ export function CuisineClient({
     const prets = sacs.filter(pretDe).length;
     const livres = sacs.filter(livreDe).length;
     const groupes = [
-      { titre: "☀️🌙 Midi + soir", aide: "2 boîtes dans le sac", sacs: sacs.filter((x) => x.midi && x.soir), fond: FORMULES.deux.badge },
-      { titre: "☀️ Midi seulement", aide: "1 boîte", sacs: sacs.filter((x) => x.midi && !x.soir), fond: FORMULES.midi.badge },
-      { titre: "🌙 Soir seulement", aide: "1 boîte", sacs: sacs.filter((x) => !x.midi && x.soir), fond: FORMULES.soir.badge },
+      { titre: "Les 2 repas", aide: "2 boîtes dans le sac", sacs: sacs.filter((x) => x.midi && x.soir), fond: FORMULES.deux.badge },
+      { titre: "1️⃣ Repas 1 seulement", aide: "1 boîte", sacs: sacs.filter((x) => x.midi && !x.soir), fond: FORMULES.midi.badge },
+      { titre: "2️⃣ Repas 2 seulement", aide: "1 boîte", sacs: sacs.filter((x) => !x.midi && x.soir), fond: FORMULES.soir.badge },
     ];
     const etiquette = (icone: string, libelle: string, b: Boite) => (
       <span className="rounded-full bg-white border border-c2b-green/15 px-2 py-0.5 text-[11px] font-bold text-c2b-green">
@@ -1811,7 +1811,7 @@ export function CuisineClient({
                     const pret = pretDe({ p });
                     const livre = livreDe({ p });
                     const f = formuleDe(!!midi, !!soir)!;
-                    const notes = [midi?.note && `midi : ${midi.note}`, soir?.note && `soir : ${soir.note}`].filter(Boolean);
+                    const notes = [midi?.note && `repas 1 : ${midi.note}`, soir?.note && `repas 2 : ${soir.note}`].filter(Boolean);
                     return (
                       <li key={cle} className={`relative overflow-hidden rounded-xl ${f.fond}`}>
                         <span className={`absolute inset-y-0 left-0 w-2 ${f.barre}`} />
@@ -1829,8 +1829,8 @@ export function CuisineClient({
                               <span className={`flex-shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${f.badge}`}>{f.libelle}</span>
                             </span>
                             <span className="mt-1 flex flex-wrap gap-1">
-                              {midi && etiquette("☀️", "Midi", midi)}
-                              {soir && etiquette("🌙", "Soir", soir)}
+                              {midi && etiquette("1️⃣", "Repas 1", midi)}
+                              {soir && etiquette("2️⃣", "Repas 2", soir)}
                             </span>
                             {(p.allergies || p.refus || notes.length > 0) && (
                               <span className="mt-1 block text-xs">
@@ -1991,7 +1991,7 @@ export function CuisineClient({
             <div className="mb-2">
               <Legende />
               <p className="mt-1.5 text-[11px] text-c2b-muted">
-                ☀️ / 🌙 : ajouter ou enlever ce repas · 🗑️ : retirer du jour · nom : modifier sa fiche. Le client le voit dans son espace en rouvrant son lien.
+                1️⃣ / 2️⃣ : ajouter ou enlever ce repas · 🗑️ : retirer du jour · nom : modifier sa fiche. Le client le voit dans son espace en rouvrant son lien.
               </p>
             </div>
             <ul className="space-y-1.5">
@@ -2504,8 +2504,8 @@ export function CuisineClient({
                   </span>
                   {allergies > 0 && <span className="text-[11px] font-bold text-red-700">⚠️ {allergies} allergie{allergies > 1 ? "s" : ""}</span>}
                 </span>
-                <span className="text-sm font-bold tabular-nums text-c2b-text">☀️ {totalJour(d, "dejeuner")}</span>
-                <span className="text-sm font-bold tabular-nums text-c2b-text">🌙 {totalJour(d, "diner")}</span>
+                <span className="text-sm font-bold tabular-nums text-c2b-text">1️⃣ {totalJour(d, "dejeuner")}</span>
+                <span className="text-sm font-bold tabular-nums text-c2b-text">2️⃣ {totalJour(d, "diner")}</span>
                 <ChevronDown size={18} className={`text-c2b-muted transition-transform ${ouvert ? "rotate-180" : ""}`} />
               </button>
               {ouvert && contenuJour(d)}

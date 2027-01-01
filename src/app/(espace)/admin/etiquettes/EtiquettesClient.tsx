@@ -112,7 +112,7 @@ export function EtiquettesClient({ jours, macrosInitiales, aujourdhui }: { jours
       if (!(await enregistrer())) return;
       const { CORMORANT_BOLD, DMSANS_LEGER, DMSANS_MOYEN } = await import("@/lib/polices-etiquettes");
       const blob = genererEtiquettesPdf(JsPdf, { serif: CORMORANT_BOLD, leger: DMSANS_LEGER, moyen: DMSANS_MOYEN }, nomPlat, liste);
-      const fichier = new File([blob], `etiquettes-${date}-${service === "dejeuner" ? "midi" : "soir"}${suffixe}.pdf`, { type: "application/pdf" });
+      const fichier = new File([blob], `etiquettes-${date}-${service === "dejeuner" ? "repas1" : "repas2"}${suffixe}.pdf`, { type: "application/pdf" });
       // iPhone : menu de partage → « Imprimer ». Sinon : le PDF s'ouvre.
       if (navigator.canShare?.({ files: [fichier] })) {
         try {
@@ -175,7 +175,7 @@ export function EtiquettesClient({ jours, macrosInitiales, aujourdhui }: { jours
                   onClick={() => setService(s)}
                   className={`rounded-xl py-2.5 text-sm font-bold ${service === s ? "bg-white text-c2b-green shadow-sm" : "text-c2b-muted"}`}
                 >
-                  {s === "dejeuner" ? "☀️ Midi" : "🌙 Soir"} · {n} repas
+                  {s === "dejeuner" ? "1️⃣ Repas 1" : "2️⃣ Repas 2"} · {n} repas
                 </button>
               );
             })}

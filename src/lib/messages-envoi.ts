@@ -28,7 +28,7 @@ Bienvenue chez Chef2Box ! Voici ton espace personnel pour commander tes repas :
 🆕 Nouveauté : les collations ! {collations}, à ajouter à ta commande directement dans ton lien.
 
 Comment commander :
-1. Ouvre ton lien et coche ☀️ midi et/ou 🌙 soir pour les jours que tu veux (même 1 seul repas pour tester).
+1. Ouvre ton lien et coche Repas 1 et/ou Repas 2 pour les jours que tu veux (même 1 seul repas pour tester).
 2. Indique ton quartier : le prix s'affiche en bas.
 3. Touche « Valider ma commande ». C'est tout !
 
@@ -37,7 +37,7 @@ Comment commander :
 Tu peux modifier jusqu'à la veille 22 h. Une question ? Réponds simplement à ce message 🙂`,
   client2: `Bonjour {prenom} 👋
 
-Le menu de la semaine du {semaine} est en ligne 🍽️ Tu le retrouves directement sur ton lien perso, avec les plats du midi et du soir.
+Le menu de la semaine du {semaine} est en ligne 🍽️ Tu le retrouves directement sur ton lien perso, avec les plats du repas 1 et du repas 2.
 
 🆕 Nouveauté : les collations ! {collations}, à ajouter à ta commande directement dans ton lien.
 
@@ -57,7 +57,7 @@ Ton espace personnel est prêt : ton bilan complet, le nouveau menu de la semain
 🆕 Nouveauté : les collations ! {collations}, à ajouter à ta commande directement dans ton lien.
 
 Comment commander :
-1. Ouvre ton lien et coche ☀️ midi et/ou 🌙 soir pour les jours que tu veux (même 1 seul repas pour tester).
+1. Ouvre ton lien et coche Repas 1 et/ou Repas 2 pour les jours que tu veux (même 1 seul repas pour tester).
 2. Indique ton quartier : le prix s'affiche en bas.
 3. Touche « Valider ma commande ». C'est tout !
 

@@ -61,13 +61,13 @@ export interface ArretLivraison {
 // « 2 boîtes (midi + soir) », « 1 boîte (soir) »…
 function libelleBoites(a: ArretLivraison) {
   const n = a.repas.length;
-  const quels = a.repas.map((r) => (r === "dejeuner" ? "midi" : "soir")).join(" + ");
+  const quels = a.repas.map((r) => (r === "dejeuner" ? "repas 1" : "repas 2")).join(" + ");
   return `${n} boîte${n > 1 ? "s" : ""} (${quels})`;
 }
 
 // Consignes, précédées du repas quand la personne en a deux.
 function consignes(a: ArretLivraison) {
-  return a.notes.map((n) => (a.repas.length > 1 ? `${n.repas === "dejeuner" ? "Midi" : "Soir"} : ${n.note}` : n.note));
+  return a.notes.map((n) => (a.repas.length > 1 ? `${n.repas === "dejeuner" ? "Repas 1" : "Repas 2"} : ${n.note}` : n.note));
 }
 
 type ArretPlace = Arret & ArretLivraison & { lat: number; lng: number };
@@ -545,7 +545,7 @@ export function LivraisonClient({
       `*🛵 Tournée du midi — ${dateLongue(date)}*`,
       `*${livreur.nom}* · ${t.arrets.length} livraison${t.arrets.length > 1 ? "s" : ""} · départ *${h}* · fin vers ${heure(h, t.dureeMin)} (~${duree(t.dureeMin)})`,
     ];
-    if (boites > t.arrets.length) lignes.push(`📦 ${boites} boîtes à emporter (midi + soir)`);
+    if (boites > t.arrets.length) lignes.push(`📦 ${boites} boîtes à emporter (repas 1 + repas 2)`);
     if (livreur.tarif > 0) lignes.push(`Rémunération : ${t.arrets.length} × ${livreur.tarif} DH = *${t.arrets.length * livreur.tarif} DH*`);
     lignes.push("");
     t.arrets.forEach((a, k) => {
@@ -602,7 +602,7 @@ export function LivraisonClient({
       </div>
 
       <p className="-mt-2 text-sm text-c2b-muted">
-        ☀️ Une tournée à midi : les repas du midi et du soir partent ensemble.
+        🛵 Une tournée à midi : le repas 1 et le repas 2 partent ensemble.
       </p>
 
       {message && <p className="text-sm font-semibold text-red-700">{message}</p>}

@@ -434,7 +434,7 @@ export function FicheClient({
     setEnCours(true);
     try {
       if (existant && q2 === 0) {
-        if (!p?.partenaire && !window.confirm(`Enlever le repas du ${service === "dejeuner" ? "midi" : "soir"} (${jour}) ?`)) return;
+        if (!p?.partenaire && !window.confirm(`Enlever le ${service === "dejeuner" ? "repas 1" : "repas 2"} (${jour}) ?`)) return;
         const { error } = await supabase.from(existant.appli ? "application_commandes" : "application_cuisine_extras").delete().eq("id", existant.id);
         if (error) return informer("Modification impossible, réessaie.");
         setRepas((prev) => prev.filter((r) => r.id !== existant.id));
@@ -789,7 +789,7 @@ export function FicheClient({
                 ))}
                 {(["dejeuner", "diner"] as const).map((s) => (
                   <div key={s} className="contents">
-                    <span className="pr-1 text-left font-bold text-c2b-green">{s === "dejeuner" ? "Midi" : "Soir"}</span>
+                    <span className="pr-1 text-left font-bold text-c2b-green">{s === "dejeuner" ? "Repas 1" : "Repas 2"}</span>
                     {jours.map((d) => {
                       const r = repasDe(d, s);
                       if (p?.partenaire)

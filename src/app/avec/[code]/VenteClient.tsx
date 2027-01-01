@@ -269,7 +269,7 @@ function BienManger({ ambassadeur, lundiMenu, prix1, prix2 }: { ambassadeur: Pro
         <div>
           <span className="lbl">Bien manger</span>
           <h2 className="mt-2 font-serif text-[30px] leading-tight text-c2b-green">Le menu de la semaine</h2>
-          <p className="mt-2 text-[15px] text-c2b-muted">Un nouveau menu chaque semaine. Midi, soir ou les deux : tu prends ce que tu veux.</p>
+          <p className="mt-2 text-[15px] text-c2b-muted">Un nouveau menu chaque semaine. 1 ou 2 repas par jour : tu prends ce que tu veux.</p>
         </div>
         <MenuSemaine lundiMenu={lundiMenu} />
 
@@ -290,11 +290,11 @@ function BienManger({ ambassadeur, lundiMenu, prix1, prix2 }: { ambassadeur: Pro
           <div className="mt-5 grid grid-cols-2 gap-3 text-center">
             <div className="rounded-2xl bg-c2b-cream p-3">
               <div className="font-serif text-3xl text-c2b-gold">{prix1} DH</div>
-              <div className="text-[12px] text-c2b-muted">le repas · midi ou soir</div>
+              <div className="text-[12px] text-c2b-muted">le repas · 1 repas par jour</div>
             </div>
             <div className="rounded-2xl bg-c2b-cream p-3">
               <div className="font-serif text-3xl text-c2b-gold">{prix2} DH</div>
-              <div className="text-[12px] text-c2b-muted">le repas · midi + soir</div>
+              <div className="text-[12px] text-c2b-muted">le repas · 2 repas par jour</div>
             </div>
           </div>
           <p className="mt-3 text-center text-[12px] text-c2b-muted">Livraison selon ton quartier · commande modifiable jusqu&apos;à la veille 22 h</p>

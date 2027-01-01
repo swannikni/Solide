@@ -39,7 +39,7 @@ function lireTelephone(v: unknown) {
 const motif = (nom: string) => nom.replace(/[%_\\]/g, "\\$&");
 // « lun. 2 nov. midi »
 const libelleRepas = (r: { date: string; service: Service }) =>
-  `${new Date(`${r.date}T12:00:00Z`).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" })} ${r.service === "dejeuner" ? "midi" : "soir"}`;
+  `${new Date(`${r.date}T12:00:00Z`).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" })} ${r.service === "dejeuner" ? "repas 1" : "repas 2"}`;
 
 interface Fiche {
   id: string;

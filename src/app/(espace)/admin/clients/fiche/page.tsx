@@ -110,7 +110,7 @@ export default async function FichePage({ searchParams }: { searchParams: Promis
     .map((i) => {
       const d = decalerDate(semaineEnvoi, i);
       const plat = (s: "dejeuner" | "diner") => (services ?? []).find((x) => x.date === d && x.repas_type === s)?.plat?.trim();
-      const parts = [plat("dejeuner") && `☀️ ${plat("dejeuner")}`, plat("diner") && `🌙 ${plat("diner")}`].filter(Boolean);
+      const parts = [plat("dejeuner") && `1️⃣ ${plat("dejeuner")}`, plat("diner") && `2️⃣ ${plat("diner")}`].filter(Boolean);
       const jour = new Date(`${d}T12:00:00Z`).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", timeZone: "UTC" }).replace(".", "");
       return parts.length ? `• ${jour.charAt(0).toUpperCase()}${jour.slice(1)} : ${parts.join(" · ")}` : null;
     })

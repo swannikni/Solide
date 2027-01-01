@@ -15,7 +15,7 @@ export interface Entreprise {
 
 export interface LigneTicket {
   date: string; // AAAA-MM-JJ
-  libelle: string; // « Midi · Kefta Bowl », « Collation · Tropical Chia Bowl »
+  libelle: string; // « Repas 1 · Kefta Bowl », « Collation · Tropical Chia Bowl »
 }
 
 export interface Ticket {
@@ -155,7 +155,7 @@ export function genererTicketPdf(JsPdf: typeof JsPDF, t: Ticket): Blob {
     y += gras ? 6.5 : 5;
   };
   if (t.repas.jours1) ligne(`${t.repas.jours1} jour${t.repas.jours1 > 1 ? "s" : ""} x 1 repas`, "");
-  if (t.repas.jours2) ligne(`${t.repas.jours2} jour${t.repas.jours2 > 1 ? "s" : ""} x midi + soir`, "");
+  if (t.repas.jours2) ligne(`${t.repas.jours2} jour${t.repas.jours2 > 1 ? "s" : ""} x 2 repas`, "");
   if (t.repas.prix) ligne("Repas", dh(t.repas.prix));
   if (t.collations.nombre) ligne(`${t.collations.nombre} collation${t.collations.nombre > 1 ? "s" : ""}`, dh(t.collations.prix));
   if (t.remise > 0) ligne(t.remise >= 100 ? "Offert par Chef2Box" : `Remise ${t.remise} %`, `- ${dh(t.remiseMontant)}`, false, [30, 120, 70]);
