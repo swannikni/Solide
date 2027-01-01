@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>On reprend lundi 4 janvier | Chef2Box Marrakech</title>
+<meta name="description" content="Le menu Chef2Box des 2 prochaines semaines : repas frais cuisinés chaque matin, livrés à Marrakech. Fais ton bilan nutrition gratuit en 2 minutes.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1c2e1e">
+<link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="On reprend lundi 4 janvier | Chef2Box">
+<meta property="og:description" content="Le menu des 2 prochaines semaines et ton bilan nutrition gratuit.">
+<meta property="og:image" content="https://chef2box.com/images/og-cover.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root { --green:#1c2e1e; --green-mid:#2a4030; --gold:#c9973a; --gold-light:#e0aa48; --cream:#f7f3ec; --muted:#6f6f6f; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:'DM Sans',sans-serif; color:#1a1a1a; background:var(--cream); -webkit-font-smoothing:antialiased; }
+img { display:block; max-width:100%; }
+.wrap { max-width:640px; margin:0 auto; padding:0 20px; }
+.logo { font-family:'Bebas Neue',sans-serif; font-size:24px; letter-spacing:3px; color:var(--cream); }
+.kicker { font-size:12px; font-weight:700; letter-spacing:2.5px; text-transform:uppercase; color:var(--gold); }
+h1, h2 { font-family:'DM Serif Display',serif; font-weight:400; line-height:1.08; }
+h2 { font-size:32px; color:var(--green); margin:6px 0 14px; }
+p.sub { color:var(--muted); font-size:16px; line-height:1.5; }
+.btn { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; padding:17px 20px; border-radius:999px;
+  background:var(--gold); color:var(--green); font-weight:700; font-size:17px; text-decoration:none; box-shadow:0 8px 24px rgba(201,151,58,.35); }
+.btn:active { transform:scale(.98); }
+.btn small { font-weight:500; opacity:.75; }
+.note { text-align:center; font-size:13px; color:var(--muted); margin-top:10px; }
+
+/* Haut de page */
+.hero { position:relative; min-height:88vh; display:flex; flex-direction:column; color:var(--cream);
+  background:linear-gradient(180deg,rgba(18,26,19,.55),rgba(18,26,19,.35) 40%,rgba(18,26,19,.92)), url('images/plat-quesadillas.webp') center/cover; }
+.hero .top { padding:20px; }
+.hero .wrap { margin-top:auto; padding-bottom:34px; }
+.hero h1 { font-size:52px; margin:10px 0 14px; }
+.hero h1 em { color:var(--gold-light); }
+.hero p { font-size:17px; line-height:1.5; opacity:.92; margin-bottom:24px; }
+.hero .note { color:rgba(247,243,236,.75); }
+
+section { padding:52px 0; }
+section.blanc { background:#fff; }
+
+/* Menu */
+.onglets { display:grid; grid-template-columns:1fr 1fr; gap:4px; background:#ebe4d6; padding:4px; border-radius:16px; margin-bottom:16px; }
+.onglets button { border:0; background:none; padding:11px 6px; border-radius:12px; font:700 14px 'DM Sans',sans-serif; color:var(--muted); cursor:pointer; }
+.onglets button.actif { background:#fff; color:var(--green); box-shadow:0 1px 4px rgba(0,0,0,.08); }
+.semaine { display:none; }
+.semaine.actif { display:block; }
+.jour { background:#fff; border-radius:18px; padding:14px 16px; margin-bottom:10px; border:1px solid rgba(28,46,30,.06); }
+section.blanc .jour { background:var(--cream); }
+.jour b { display:block; font-size:12px; letter-spacing:1.5px; text-transform:uppercase; color:var(--gold); margin-bottom:8px; }
+.plat { display:flex; gap:10px; align-items:baseline; padding:3px 0; font-size:16px; font-weight:500; color:var(--green); }
+.plat span { flex-shrink:0; font-size:11px; font-weight:700; letter-spacing:.5px; padding:2px 8px; border-radius:999px; }
+.chaud { background:#f6e3c4; color:#8a5a12; }
+.froid { background:#dcebf2; color:#2d5f78; }
+.legende { font-size:13px; color:var(--muted); margin-bottom:14px; line-height:1.5; }
+
+/* Photos */
+.photos { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:18px; }
+.photos figure { position:relative; border-radius:16px; overflow:hidden; aspect-ratio:1; }
+.photos figure:first-child { grid-column:span 2; aspect-ratio:16/10; }
+.photos img { width:100%; height:100%; object-fit:cover; }
+.photos figcaption { position:absolute; left:0; right:0; bottom:0; padding:22px 12px 10px; font-size:13px; font-weight:700; color:#fff;
+  background:linear-gradient(transparent,rgba(0,0,0,.65)); }
+
+/* Étapes */
+.etape { display:flex; gap:14px; margin-bottom:18px; }
+.etape .n { flex-shrink:0; width:38px; height:38px; border-radius:50%; background:var(--green); color:var(--gold-light);
+  display:flex; align-items:center; justify-content:center; font:400 20px 'Bebas Neue',sans-serif; }
+.etape h3 { font-size:17px; color:var(--green); margin-bottom:3px; }
+.etape p { font-size:15px; color:var(--muted); line-height:1.45; }
+
+/* Prix */
+.prix { display:grid; gap:10px; margin-bottom:12px; }
+.carte { background:#fff; border-radius:18px; padding:18px; border:2px solid transparent; }
+.carte.top { border-color:var(--gold); position:relative; }
+.carte.top::before { content:'Le plus choisi'; position:absolute; top:-11px; right:16px; background:var(--gold); color:var(--green);
+  font-size:11px; font-weight:700; padding:3px 10px; border-radius:999px; }
+.carte h3 { font-size:16px; color:var(--green); }
+.carte .montant { font-family:'DM Serif Display',serif; font-size:34px; color:var(--green); margin:4px 0 2px; }
+.carte .montant small { font-family:'DM Sans',sans-serif; font-size:14px; color:var(--muted); }
+.carte p { font-size:14px; color:var(--muted); line-height:1.45; }
+
+/* FAQ */
+details { background:#fff; border-radius:16px; padding:15px 18px; margin-bottom:8px; }
+section.blanc details { background:var(--cream); }
+summary { font-weight:700; color:var(--green); cursor:pointer; list-style:none; font-size:15px; }
+summary::after { content:'+'; float:right; color:var(--gold); font-size:20px; line-height:1; }
+details[open] summary::after { content:'–'; }
+details p { margin-top:8px; font-size:14.5px; color:var(--muted); line-height:1.5; }
+
+.final { background:var(--green); color:var(--cream); text-align:center; }
+.final h2 { color:var(--cream); }
+.final p.sub { color:rgba(247,243,236,.75); margin-bottom:22px; }
+.wa { display:inline-block; margin-top:18px; color:var(--gold-light); font-size:14px; font-weight:700; }
+footer { background:var(--green); color:rgba(247,243,236,.5); text-align:center; font-size:12px; padding:0 20px 40px; }
+
+/* Bouton collant en bas sur mobile */
+.collant { position:fixed; left:0; right:0; bottom:0; padding:12px 16px calc(12px + env(safe-area-inset-bottom)); background:rgba(247,243,236,.96);
+  backdrop-filter:blur(8px); border-top:1px solid rgba(28,46,30,.08); transform:translateY(110%); transition:transform .25s; z-index:10; }
+.collant.visible { transform:none; }
+.collant .btn { padding:14px; font-size:16px; box-shadow:none; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="top"><span class="logo">CHEF2BOX</span></div>
+  <div class="wrap">
+    <p class="kicker">Marrakech · Livré frais</p>
+    <h1>On reprend<br><em>lundi 4 janvier.</em></h1>
+    <p>Des plats équilibrés cuisinés chaque matin et livrés chez toi ou au bureau. Dis-nous ton objectif : on te dit quelle portion il te faut.</p>
+    <a class="btn cta" href="/?utm_source=insta#questionnaire" data-stat="haut">Faire mon bilan gratuit <small>· 2 min</small></a>
+    <p class="note">Gratuit · sans engagement · dès 1 repas</p>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">Le menu</p>
+    <h2>Les 2 prochaines semaines</h2>
+    <p class="legende">Chaque jour, 2 plats différents : <strong>Repas 1</strong> (chaud 🔥) et <strong>Repas 2</strong> (froid ❄️). Tu prends l'un, l'autre ou les deux : ils sont livrés ensemble le midi.</p>
+    <div class="onglets">
+      <button class="actif" data-s="s1">Semaine 1 · 4 → 8 jan.</button>
+      <button data-s="s2">Semaine 2 · 11 → 15 jan.</button>
+    </div>
+    <div id="s1" class="semaine actif"></div>
+    <div id="s2" class="semaine"></div>
+    <div class="photos">
+      <figure><img src="images/plat-quesadillas.webp" alt="Beef & Cheese Quesadillas" loading="lazy"><figcaption>Beef &amp; Cheese Quesadillas</figcaption></figure>
+      <figure><img src="images/plat-soupe-lasagne.webp" alt="Italian Lasagna Soup" loading="lazy"><figcaption>Italian Lasagna Soup</figcaption></figure>
+      <figure><img src="images/plat-bowl-saumon.webp" alt="Bowl au saumon" loading="lazy"><figcaption>Salmon Bowl</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="blanc">
+  <div class="wrap">
+    <p class="kicker">Comment ça marche</p>
+    <h2>Simple, en 3 étapes</h2>
+    <div class="etape"><div class="n">1</div><div><h3>Ton bilan gratuit (2 min)</h3><p>Âge, taille, objectif, activité : on calcule tes besoins et la portion Chef2Box qui te correspond.</p></div></div>
+    <div class="etape"><div class="n">2</div><div><h3>Tu reçois ton lien perso sur WhatsApp</h3><p>Ton bilan complet et le menu. Tu coches les jours et les repas que tu veux, le prix s'affiche.</p></div></div>
+    <div class="etape"><div class="n">3</div><div><h3>On cuisine, on livre</h3><p>Préparé le matin même, livré le midi. Paiement à la livraison ou par virement.</p></div></div>
+    <a class="btn cta" href="/?utm_source=insta#questionnaire" data-stat="etapes">Je fais mon bilan</a>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">Les prix</p>
+    <h2>Dès 1 repas, sans engagement</h2>
+    <div class="prix">
+      <div class="carte">
+        <h3>1 repas par jour</h3>
+        <div class="montant">138 <small>DH / repas</small></div>
+        <p>Repas 1 ou Repas 2, les jours qui t'arrangent. Livraison 10 à 20 DH/jour selon ton quartier.</p>
+      </div>
+      <div class="carte top">
+        <h3>2 repas par jour</h3>
+        <div class="montant">129 <small>DH / repas</small></div>
+        <p>Repas 1 + Repas 2. Livraison offerte dès 10 repas dans la semaine.</p>
+      </div>
+    </div>
+    <p class="note">Tu peux commencer par 1 seul repas pour tester.</p>
+  </div>
+</section>
+
+<section class="blanc">
+  <div class="wrap">
+    <p class="kicker">Questions</p>
+    <h2>Tu te demandes…</h2>
+    <details><summary>Les repas sont vraiment frais ?</summary><p>Oui : cuisinés chaque matin avec des produits frais, sans congélation. À garder au frais et à manger dans la journée.</p></details>
+    <details><summary>Je dois prendre toute la semaine ?</summary><p>Non. Tu choisis les jours et les repas que tu veux, même un seul. Aucun abonnement, aucun engagement.</p></details>
+    <details><summary>Jusqu'à quand je peux commander ?</summary><p>Jusqu'à la veille 22 h. Pour être livré lundi 4 janvier, commande avant dimanche 22 h.</p></details>
+    <details><summary>Vous livrez dans mon quartier ?</summary><p>Guéliz, Hivernage, Victor Hugo, Majorelle, Targa, Palmeraie, Agdal, M'Hamid et la plupart des quartiers de Marrakech. Plus loin, sur devis.</p></details>
+    <details><summary>À quoi sert le bilan ?</summary><p>À connaître tes besoins en calories et la portion qui te correspond (perte de poids, prise de muscle ou simplement mieux manger). C'est gratuit, et tu n'es pas obligé de commander.</p></details>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap">
+    <h2>Prêt pour la reprise ?</h2>
+    <p class="sub">2 minutes pour ton bilan, et ton lien perso arrive sur WhatsApp.</p>
+    <a class="btn cta" href="/?utm_source=insta#questionnaire" data-stat="bas">Faire mon bilan gratuit</a>
+    <a class="wa" href="https://wa.me/212660831640?text=Bonjour%20Chef2Box%2C%20j'ai%20vu%20le%20menu%20de%20la%20reprise." data-stat="whatsapp">Une question ? Écris-nous sur WhatsApp</a>
+  </div>
+</section>
+<footer>Chef2Box · Marrakech · <a href="/" style="color:inherit">chef2box.com</a></footer>
+
+<div class="collant" id="collant"><a class="btn cta" href="/?utm_source=insta#questionnaire" data-stat="collant">Faire mon bilan gratuit · 2 min</a></div>
+
+<script>
+// Menu des 2 semaines : [jour, Repas 1 (chaud), Repas 2 (froid)].
+var MENU = {
+  s1: [
+    ['Lundi 4', 'Beef & Cheese Quesadillas', 'Mediterranean Salmon Bowl'],
+    ['Mardi 5', 'Coconut Dhal & Grilled Chicken', 'Honey Sweet Potato & Beef Meatballs'],
+    ['Mercredi 6', 'Slow Cooked Beef & Fresh Pasta', 'Mediterranean Chicken Bowl'],
+    ['Jeudi 7', 'Homemade Cordon Bleu', 'Asian Shrimp Udon'],
+    ['Vendredi 8', 'Italian Lasagna Soup', 'Niçoise Salad']
+  ],
+  s2: [
+    ['Lundi 11', 'Creamy Chicken Orzo', 'Shrimp & Avocado Bowl'],
+    ['Mardi 12', 'Mexican Beef Burrito', 'Chicken Shawarma Bowl'],
+    ['Mercredi 13', 'Köfte & Pilaf Rice', 'Spicy Tuna Pasta Salad'],
+    ['Jeudi 14', 'Honey Sriracha Chicken Bagel', 'Teriyaki Salmon Bowl'],
+    ['Vendredi 15', 'Italian Beef & Parmesan Gnocchi', 'Greek Chicken']
+  ]
+};
+Object.keys(MENU).forEach(function (s) {
+  var html = MENU[s].map(function (j) {
+    return '<div class="jour"><b>' + j[0] + '</b>'
+      + '<div class="plat"><span class="chaud">REPAS 1 🔥</span>' + j[1] + '</div>'
+      + '<div class="plat"><span class="froid">REPAS 2 ❄️</span>' + j[2] + '</div></div>';
+  }).join('');
+  document.getElementById(s).innerHTML = html;
+});
+document.querySelectorAll('.onglets button').forEach(function (b) {
+  b.addEventListener('click', function () {
+    document.querySelectorAll('.onglets button, .semaine').forEach(function (x) { x.classList.remove('actif'); });
+    b.classList.add('actif');
+    document.getElementById(b.dataset.s).classList.add('actif');
+  });
+});
+
+// Le lien de la pub peut porter sa propre source (?utm_source=…) : on la garde jusqu'au questionnaire.
+var params = new URLSearchParams(location.search);
+var source = params.get('utm_source') || 'insta';
+document.querySelectorAll('a.cta').forEach(function (a) { a.href = '/?utm_source=' + encodeURIComponent(source) + '#questionnaire'; });
+
+// Bouton collant : visible une fois le haut de page passé.
+var hero = document.querySelector('.hero'), collant = document.getElementById('collant');
+addEventListener('scroll', function () { collant.classList.toggle('visible', hero.getBoundingClientRect().bottom < 0); }, { passive: true });
+
+// Fréquentation (Admin → Site de l'appli), sans cookies ni données personnelles.
+(function () {
+  var URL_STATS = 'https://chef2box-appli.netlify.app/api/site';
+  var ignorer = false;
+  try { ignorer = localStorage.getItem('c2b_moi') === '1'; } catch (e) {}
+  var ref = '';
+  try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
+  var appareil = matchMedia('(max-width: 768px)').matches ? 'mobile' : 'ordinateur';
+  function noter(type, detail) {
+    if (ignorer) return;
+    var corps = JSON.stringify({ type: type, detail: detail || '', ref: ref, utm: source, appareil: appareil });
+    try { if (navigator.sendBeacon && navigator.sendBeacon(URL_STATS, corps)) return; } catch (e) {}
+    try { fetch(URL_STATS, { method: 'POST', body: corps, keepalive: true, mode: 'no-cors' }).catch(function () {}); } catch (e) {}
+  }
+  noter('visite', 'Page reprise');
+  document.querySelector('a.wa').addEventListener('click', function () { noter('whatsapp', 'Page reprise'); });
+})();
+</script>
+</body>
+</html>

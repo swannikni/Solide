@@ -1793,6 +1793,9 @@ function ouvrirQuestionnaire() {
   }, 100);
 }
 
+// Arrivée depuis la page reprise (chef2box.com/#questionnaire) : questionnaire ouvert.
+if (location.hash === '#questionnaire') window.addEventListener('load', function () { ouvrirQuestionnaire(); });
+
 function toggleFaq(el) {
   el.closest('.faq-item').classList.toggle('open');
 }
