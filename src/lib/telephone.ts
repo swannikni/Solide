@@ -30,3 +30,13 @@ export function numeroWhatsApp(telephone: string | null | undefined): string | n
   const n = (telephone ?? "").replace(/\D/g, "").replace(/^00/, "").replace(/^0(?=[5-7])/, "212");
   return n.length >= 9 && n.length <= 15 ? n : null;
 }
+
+// Lien WhatsApp qui ouvre directement l'application (téléphone ou ordinateur),
+// sans la page intermédiaire de wa.me, qui abîme aussi les emojis (�).
+// Accepte une adresse « https://wa.me/NUMERO?text=… » et la convertit.
+export function whatsapp(lienWaMe: string): string {
+  const m = lienWaMe.match(/^https:\/\/wa\.me\/(\d*)\/?(?:\?text=([\s\S]*))?$/);
+  if (!m) return lienWaMe;
+  const params = [m[1] && `phone=${m[1]}`, m[2] !== undefined && `text=${m[2]}`].filter(Boolean).join("&");
+  return `whatsapp://send${params ? `?${params}` : ""}`;
+}

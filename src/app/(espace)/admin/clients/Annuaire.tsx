@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronRight, MessageCircle, Search, X } from "lucide-react";
 import type { Client, Questionnaire } from "@/lib/types";
-import { numeroValide, numeroWhatsApp } from "@/lib/telephone";
+import { numeroValide, numeroWhatsApp, whatsapp } from "@/lib/telephone";
 import type { FicheResume, RepasSemaine } from "@/app/(espace)/admin/clients/ClientsClient";
 
 type Onglet = "prospects" | "clients" | "tous";
@@ -448,9 +448,7 @@ export function Annuaire({
                     </Link>
                     {e.wa && (
                       <a
-                        href={`https://wa.me/${e.wa}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        href={whatsapp(`https://wa.me/${e.wa}`)}
                         aria-label={`Écrire à ${e.nom} sur WhatsApp`}
                         className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-600/10 text-emerald-700 transition active:scale-95"
                       >

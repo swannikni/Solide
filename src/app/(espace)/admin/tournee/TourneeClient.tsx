@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Copy, MapPin, Send } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { decalerDate } from "@/lib/dates";
+import { whatsapp } from "@/lib/telephone";
 
 // Un client à livrer ce jour-là (repas de l'appli « c:<id> » ou ajoutés
 // à la main « n:<nom> »).
@@ -266,7 +267,7 @@ export function TourneeClient({
 
   const lienWhatsApp = () => {
     const n = chiffres(livreur);
-    return `https://wa.me/${n.length >= 9 ? n : ""}?text=${encodeURIComponent(texteLivreur())}`;
+    return whatsapp(`https://wa.me/${n.length >= 9 ? n : ""}?text=${encodeURIComponent(texteLivreur())}`);
   };
 
   return (
@@ -344,8 +345,6 @@ export function TourneeClient({
           <div className="flex gap-2">
             <a
               href={lienWhatsApp()}
-              target="_blank"
-              rel="noopener noreferrer"
               onClick={() => setConfirmeEnvoi(false)}
               className="flex-1 rounded-full border border-red-300 bg-white py-2.5 text-center text-xs font-bold text-red-700"
             >
@@ -365,7 +364,7 @@ export function TourneeClient({
               <Send size={15} /> Envoyer au livreur
             </button>
           ) : (
-            <a href={lienWhatsApp()} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-1.5 rounded-full bg-[#25D366] py-3 text-sm font-bold text-white">
+            <a href={lienWhatsApp()} className="flex items-center justify-center gap-1.5 rounded-full bg-[#25D366] py-3 text-sm font-bold text-white">
               <Send size={15} /> Envoyer au livreur
             </a>
           )}

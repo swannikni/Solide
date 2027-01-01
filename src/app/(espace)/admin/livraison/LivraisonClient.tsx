@@ -25,6 +25,7 @@ import { decalerDate, libelleDate } from "@/lib/dates";
 import type { ReglagesLivraison } from "@/lib/livraison";
 import { genererFeuillePdf } from "@/lib/tournee-pdf";
 import { CarteTournees, ChoixSurCarte, type GroupeCarte } from "@/components/CarteLivraison";
+import { whatsapp } from "@/lib/telephone";
 import {
   distanceKm,
   duree,
@@ -989,9 +990,7 @@ export function LivraisonClient({
                         <Navigation size={15} /> Itinéraire{liens.length > 1 ? ` 1/${liens.length}` : ""}
                       </a>
                       <a
-                        href={`https://wa.me/${numero}?text=${encodeURIComponent(texteTournee(i))}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        href={whatsapp(`https://wa.me/${numero}?text=${encodeURIComponent(texteTournee(i))}`)}
                         className="flex items-center justify-center gap-1.5 rounded-full bg-[#25D366] px-3 py-2.5 text-sm font-bold text-white"
                       >
                         <Send size={15} /> {numero ? `Envoyer à ${livreur.nom}` : "WhatsApp"}

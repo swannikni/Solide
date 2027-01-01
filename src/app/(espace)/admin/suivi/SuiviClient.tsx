@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { MessageCircle } from "lucide-react";
 import { decalerDate } from "@/lib/dates";
+import { whatsapp } from "@/lib/telephone";
 
 export interface LigneSuivi {
   id: string;
@@ -48,7 +49,7 @@ function lienWhatsApp(telephone: string | null, texte: string) {
   if (n.startsWith("00")) n = n.slice(2);
   else if (n.length === 10 && n.startsWith("0")) n = `212${n.slice(1)}`;
   if (n.length < 8) return null;
-  return `https://wa.me/${n}?text=${encodeURIComponent(texte)}`;
+  return whatsapp(`https://wa.me/${n}?text=${encodeURIComponent(texte)}`);
 }
 
 function ilYA(date: string | null, aujourdhui: string) {
@@ -192,8 +193,6 @@ export function SuiviClient({ lignes, aujourdhui }: { lignes: LigneSuivi[]; aujo
                     {whatsapp && (
                       <a
                         href={whatsapp}
-                        target="_blank"
-                        rel="noopener noreferrer"
                         className="flex-1 rounded-full bg-[#25D366] px-4 py-2.5 text-center text-sm font-bold text-white"
                       >
                         WhatsApp

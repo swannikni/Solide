@@ -12,6 +12,7 @@ import { boitesDe, genererFichePdf, libellePalier, nomAvecBoites, type LigneFich
 import type { Palier } from "@/lib/types";
 import { DEBUT_COLLATIONS, type Collation, type CollationChoisie } from "@/lib/collations";
 import { genererEtiquettesPdf, prenomEtiquette, type Macros } from "@/lib/etiquettes-pdf";
+import { whatsapp } from "@/lib/telephone";
 
 type Service = "dejeuner" | "diner";
 
@@ -1132,7 +1133,7 @@ export function CuisineClient({
     const prenom = nom.trim().split(/\s+/)[0];
     const texteLien = `Bonjour ${prenom} 👋 Voici ton espace Chef2Box : tu y commandes tes repas (1 ou 2 par jour) avec le menu et le prix, tu modifies jusqu'à la veille 22 h et tu suis tes paiements. Garde ce lien : ${lien}`;
     const numero = numeroWa(telephone ?? fc.telephone);
-    window.open(numero ? `https://wa.me/${numero}?text=${encodeURIComponent(texteLien)}` : `https://wa.me/?text=${encodeURIComponent(texteLien)}`, "_blank");
+    window.location.href = numero ? whatsapp(`https://wa.me/${numero}?text=${encodeURIComponent(texteLien)}`) : whatsapp(`https://wa.me/?text=${encodeURIComponent(texteLien)}`);
   }
 
   const resumeRepas = (repas: { date: string; service: Service }[], colls: CollationChoisie[] = []) =>
@@ -1369,9 +1370,7 @@ export function CuisineClient({
         {numeroWa(formulaire.telephone) && (
           <span className="flex gap-1.5">
             <a
-              href={`https://wa.me/${numeroWa(formulaire.telephone)}`}
-              target="_blank"
-              rel="noopener noreferrer"
+              href={whatsapp(`https://wa.me/${numeroWa(formulaire.telephone)}`)}
               className="flex h-11 w-11 items-center justify-center rounded-full bg-[#25D366] text-white"
               aria-label={`WhatsApp à ${formulaire.nom}`}
             >
@@ -2284,9 +2283,7 @@ export function CuisineClient({
                 <FileDown size={15} /> PDF
               </button>
               <a
-                href={`https://wa.me/?text=${encodeURIComponent(texteFiche(date))}`}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={whatsapp(`https://wa.me/?text=${encodeURIComponent(texteFiche(date))}`)}
                 className="flex items-center justify-center gap-1.5 rounded-full bg-[#25D366] px-3 py-2.5 text-sm font-bold text-white"
               >
                 <Send size={15} /> Texte
@@ -2403,9 +2400,7 @@ export function CuisineClient({
                         {occupe(d.id) ? "…" : "✓ Valider"}
                       </button>
                       <a
-                        href={numero ? `https://wa.me/${numero}?text=${encodeURIComponent(confirmation)}` : `https://wa.me/?text=${encodeURIComponent(confirmation)}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        href={numero ? whatsapp(`https://wa.me/${numero}?text=${encodeURIComponent(confirmation)}`) : whatsapp(`https://wa.me/?text=${encodeURIComponent(confirmation)}`)}
                         className="flex items-center justify-center rounded-full bg-[#25D366] py-2 text-xs font-bold text-white"
                       >
                         WhatsApp
@@ -2456,9 +2451,7 @@ export function CuisineClient({
             ))}
             <div className="grid grid-cols-2 gap-2">
               <a
-                href={`https://wa.me/?text=${encodeURIComponent(texteMenu())}`}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={whatsapp(`https://wa.me/?text=${encodeURIComponent(texteMenu())}`)}
                 className="flex items-center justify-center gap-1.5 rounded-full bg-[#25D366] px-3 py-2.5 text-sm font-bold text-white"
               >
                 <Send size={15} /> Partager

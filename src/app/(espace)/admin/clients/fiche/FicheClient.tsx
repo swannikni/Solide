@@ -9,7 +9,7 @@ import { ZONES, nouveauJeton, prixDemande, type Zone } from "@/lib/ma-semaine";
 import { decalerDate } from "@/lib/dates";
 import type { Tarifs } from "@/lib/paiements";
 import type { Client, Palier, Questionnaire, SuiviProspect } from "@/lib/types";
-import { numeroValide } from "@/lib/telephone";
+import { numeroValide, whatsapp } from "@/lib/telephone";
 import { DEBUT_COLLATIONS, prixCollation, type Collation } from "@/lib/collations";
 import { LIBELLES, MESSAGES_PROSPECT, composerMessage, lire, lireModeles, type Public } from "@/lib/messages-envoi";
 
@@ -232,7 +232,7 @@ export function FicheClient({
       lien: l,
       collations: catalogue.map((c) => c.nom),
     });
-    window.open(wa ? `https://wa.me/${wa}?text=${encodeURIComponent(texte)}` : `https://wa.me/?text=${encodeURIComponent(texte)}`, "_blank");
+    window.location.href = wa ? whatsapp(`https://wa.me/${wa}?text=${encodeURIComponent(texte)}`) : whatsapp(`https://wa.me/?text=${encodeURIComponent(texte)}`);
     // Noté comme dans « Envoi du menu » : l'étape avance, le prospect passe « contacté ».
     if (!dejaCetteSemaine) {
       supabase.from("application_envois").upsert({ personne_id: f.id, semaine: envoi.semaine }).then(() => {});
@@ -589,9 +589,7 @@ export function FicheClient({
 
       <div className="grid grid-cols-4 gap-2">
         <a
-          href={wa ? `https://wa.me/${wa}` : undefined}
-          target="_blank"
-          rel="noopener noreferrer"
+          href={wa ? whatsapp(`https://wa.me/${wa}`) : undefined}
           onClick={(e) => {
             if (!wa || !telValide) {
               e.preventDefault();

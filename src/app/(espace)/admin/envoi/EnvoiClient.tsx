@@ -7,6 +7,7 @@ import { decalerDate } from "@/lib/dates";
 import { nouveauJeton } from "@/lib/ma-semaine";
 import type { Palier } from "@/lib/types";
 import { LIBELLES, MESSAGES_PROSPECT, MODELES_DEFAUT, composerMessage, ecrire, lire, lireModeles, type Public } from "@/lib/messages-envoi";
+import { whatsapp } from "@/lib/telephone";
 
 // Une personne à prévenir : fiche client (avec ou sans commande) ou prospect
 // du questionnaire (sa fiche et son lien sont créés à la préparation).
@@ -335,7 +336,7 @@ export function EnvoiClient({
       .filter(Boolean)
       .join(" · ");
 
-  const lienWa = (d: Destinataire, choix?: Public) => `https://wa.me/${d.numero}?text=${encodeURIComponent(message(d, choix))}`;
+  const lienWa = (d: Destinataire, choix?: Public) => whatsapp(`https://wa.me/${d.numero}?text=${encodeURIComponent(message(d, choix))}`);
 
   return (
     <main className="max-w-3xl mx-auto px-4 pt-6 space-y-5">
@@ -513,8 +514,6 @@ export function EnvoiClient({
                 </p>
                 <a
                   href={lienWa(prochain)}
-                  target="_blank"
-                  rel="noopener noreferrer"
                   onClick={() => marquer(prochain)}
                   className="block text-center text-xs font-bold text-[#128C7E] underline"
                 >
@@ -525,8 +524,6 @@ export function EnvoiClient({
               <>
                 <a
                   href={lienWa(prochain)}
-                  target="_blank"
-                  rel="noopener noreferrer"
                   onClick={() => marquer(prochain)}
                   className="flex items-center justify-center gap-2 rounded-full bg-[#25D366] py-3.5 text-base font-bold text-white"
                 >
@@ -616,8 +613,6 @@ export function EnvoiClient({
                   ) : d.jeton ? (
                     <a
                       href={lienWa(d)}
-                      target="_blank"
-                      rel="noopener noreferrer"
                       onClick={() => marquer(d)}
                       className="flex items-center gap-1 rounded-full bg-[#25D366] px-3 py-1.5 text-xs font-bold text-white"
                     >
@@ -657,8 +652,6 @@ export function EnvoiClient({
                         )}
                         <a
                           href={lienWa(d)}
-                          target="_blank"
-                          rel="noopener noreferrer"
                           onClick={() => marquer(d)}
                           className={`flex items-center justify-center gap-1 rounded-full py-2 text-xs font-bold ${fichierImage ? "border border-[#25D366] text-[#128C7E]" : "bg-[#25D366] text-white"}`}
                         >
@@ -683,8 +676,6 @@ export function EnvoiClient({
                         </button>
                         <a
                           href={lienWa(d, autrePublic(publicDe(d)))}
-                          target="_blank"
-                          rel="noopener noreferrer"
                           onClick={() => marquer(d)}
                           className="col-span-2 text-center text-[11px] font-bold text-c2b-muted underline"
                         >
@@ -694,11 +685,9 @@ export function EnvoiClient({
                     )}
                     {d.type === "prospect" && d.vuLe && (
                       <a
-                        href={`https://wa.me/${d.numero}?text=${encodeURIComponent(
+                        href={whatsapp(`https://wa.me/${d.numero}?text=${encodeURIComponent(
                           `Bonjour ${d.nom.split(/\s+/)[0]} 🙂 Tu as pu regarder ton bilan Chef2Box ? Si tu as une question sur ta portion, les plats ou la livraison, je suis là. Tu peux aussi commencer par 1 ou 2 repas pour tester.`
-                        )}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        )}`)}
                         className="block rounded-lg bg-c2b-gold/15 px-3 py-2 text-center text-xs font-bold text-c2b-green"
                       >
                         💬 A ouvert son lien sans commander : lui écrire un message perso
@@ -795,9 +784,7 @@ export function EnvoiClient({
                     ) : (
                       <>
                         <a
-                          href={`https://wa.me/${d.numero}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
+                          href={whatsapp(`https://wa.me/${d.numero}`)}
                           className="rounded-full bg-[#25D366] px-3 py-1 text-xs font-bold text-white"
                         >
                           💬 Écrire

@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { montantAuto, prixSemaine, type SemaineRepas, type Tarifs } from "@/lib/paiements";
 import { decalerDate } from "@/lib/dates";
 import { PaiementsOnglets } from "@/app/(espace)/admin/paiements/PaiementsOnglets";
+import { whatsapp } from "@/lib/telephone";
 
 export interface Paiement {
   id: string;
@@ -499,11 +500,9 @@ export function PaiementsClient({
                   <div className="flex items-center justify-between gap-2 pt-1">
                     {!paye && reste(p) > 0 && numero ? (
                       <a
-                        href={`https://wa.me/${numero}?text=${encodeURIComponent(
+                        href={whatsapp(`https://wa.me/${numero}?text=${encodeURIComponent(
                           `Bonjour ${p.nom.split(/\s+/)[0]} ! Petit rappel pour le règlement Chef2Box de la semaine ${libelleSemaine(semaine)} : ${dh(reste(p))}. Merci beaucoup 🙏`
-                        )}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        )}`)}
                         className="inline-flex items-center gap-1.5 rounded-full bg-[#25D366] px-3 py-2 text-xs font-bold text-white"
                       >
                         <MessageCircle size={14} /> Rappel WhatsApp

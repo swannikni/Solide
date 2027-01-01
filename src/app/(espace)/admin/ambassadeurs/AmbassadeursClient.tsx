@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Copy, Eye, Megaphone, QrCode, Share2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { TYPES_AMBASSADEUR, codeDepuisNom, codeValide, type Ambassadeur } from "@/lib/ambassadeurs";
+import { whatsapp } from "@/lib/telephone";
 
 export interface StatAmbassadeur {
   visites: number;
@@ -74,7 +75,7 @@ export default function AmbassadeursClient({ ambassadeurs, stats }: { ambassadeu
         return;
       }
     }
-    window.open(`https://wa.me/?text=${encodeURIComponent(texte)}`, "_blank");
+    window.location.href = whatsapp(`https://wa.me/?text=${encodeURIComponent(texte)}`);
   }
 
   async function montrerQr(c: string) {

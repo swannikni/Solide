@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { jsPDF as JsPDF } from "jspdf";
 import { genererRecettePdf } from "@/lib/recette-pdf";
 import { Copy, FileDown, Send } from "lucide-react";
+import { whatsapp } from "@/lib/telephone";
 import {
   BASE,
   PALIERS_RECETTE,
@@ -415,9 +416,7 @@ export function RecettesClient({ jours, aujourdhui }: { jours: JourPlanning[]; a
                 <FileDown size={15} /> PDF
               </button>
               <a
-                href={`https://wa.me/?text=${encodeURIComponent(texte())}`}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={whatsapp(`https://wa.me/?text=${encodeURIComponent(texte())}`)}
                 className="flex items-center justify-center gap-1.5 rounded-full bg-[#25D366] px-3 py-2.5 text-sm font-bold text-white"
               >
                 <Send size={15} /> Texte

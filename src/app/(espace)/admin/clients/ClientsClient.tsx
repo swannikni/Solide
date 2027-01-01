@@ -15,6 +15,7 @@ import {
   type Profil,
 } from "@/lib/objectifs";
 import type { Client, Palier, Questionnaire, SuiviProspect } from "@/lib/types";
+import { whatsapp } from "@/lib/telephone";
 
 type Fiche = {
   id?: string;
@@ -486,7 +487,7 @@ export function ClientsClient({
     const prenom = fc.nom.trim().split(/\s+/)[0];
     const message = `Bonjour ${prenom} 👋 Voici ton espace Chef2Box : tu y commandes tes repas (1 ou 2 par jour) avec le menu et le prix, tu modifies jusqu'à la veille 22 h et tu suis tes paiements. Garde ce lien : ${lien}`;
     const numero = numeroWhatsApp(fc.telephone);
-    window.open(numero.length >= 9 ? `https://wa.me/${numero}?text=${encodeURIComponent(message)}` : `https://wa.me/?text=${encodeURIComponent(message)}`, "_blank");
+    window.location.href = numero.length >= 9 ? whatsapp(`https://wa.me/${numero}?text=${encodeURIComponent(message)}`) : whatsapp(`https://wa.me/?text=${encodeURIComponent(message)}`);
   }
 
   // Questionnaire → Mes clients, puis la cuisine pour choisir midi / soir.
@@ -859,17 +860,13 @@ export function ClientsClient({
           </div>
           <div className="flex flex-wrap gap-2">
             <a
-              href={`https://wa.me/${numeroWhatsApp(acces.telephone)}?text=${encodeURIComponent(texteAcces)}`}
-              target="_blank"
-              rel="noopener noreferrer"
+              href={whatsapp(`https://wa.me/${numeroWhatsApp(acces.telephone)}?text=${encodeURIComponent(texteAcces)}`)}
               className="btn-gold px-4 py-2.5 text-sm"
             >
               <MessageCircle size={16} /> Envoyer par WhatsApp
             </a>
             <a
-              href={`https://wa.me/?text=${encodeURIComponent(texteAcces)}`}
-              target="_blank"
-              rel="noopener noreferrer"
+              href={whatsapp(`https://wa.me/?text=${encodeURIComponent(texteAcces)}`)}
               className="inline-flex items-center gap-2 rounded-full border-2 border-white/30 px-4 py-2 text-sm font-semibold"
             >
               Choisir le contact dans WhatsApp
@@ -1080,9 +1077,7 @@ export function ClientsClient({
                               </button>
                               {numeroWhatsApp(fc?.telephone ?? null).length >= 9 && (
                                 <a
-                                  href={`https://wa.me/${numeroWhatsApp(fc?.telephone ?? null)}`}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
+                                  href={whatsapp(`https://wa.me/${numeroWhatsApp(fc?.telephone ?? null)}`)}
                                   className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-[#25D366] text-white"
                                   aria-label={`Écrire à ${p.nom} sur WhatsApp`}
                                 >
@@ -1406,9 +1401,7 @@ export function ClientsClient({
                         </span>
                         {fc.jeton ? (
                           <a
-                            href={`https://wa.me/${numeroWhatsApp(fc.telephone)}?text=${encodeURIComponent(messageRelance(fc))}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
+                            href={whatsapp(`https://wa.me/${numeroWhatsApp(fc.telephone)}?text=${encodeURIComponent(messageRelance(fc))}`)}
                             onClick={() => setRelances((r) => new Set(r).add(fc.id))}
                             className="flex-shrink-0 rounded-full bg-[#25D366] px-3 py-1.5 text-xs font-bold text-white"
                           >
@@ -1646,9 +1639,7 @@ export function ClientsClient({
                 <div className="mt-3 grid grid-cols-2 gap-2">
                   {numeroWhatsApp(q.telephone).length >= 9 ? (
                     <a
-                      href={`https://wa.me/${numeroWhatsApp(q.telephone)}?text=${encodeURIComponent(messageProspect(q))}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      href={whatsapp(`https://wa.me/${numeroWhatsApp(q.telephone)}?text=${encodeURIComponent(messageProspect(q))}`)}
                       onClick={() => suiviDe(q) === "a_contacter" && changerSuivi(q, "contacte")}
                       className="flex items-center justify-center gap-1.5 rounded-full bg-[#25D366] px-3 py-2.5 text-sm font-bold text-white"
                     >

@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, Download, Share2 } from "lucide-react";
 import { decalerDate } from "@/lib/dates";
 import { PaiementsOnglets } from "@/app/(espace)/admin/paiements/PaiementsOnglets";
 import { CATEGORIES, type CategorieDepense } from "@/lib/depenses";
+import { whatsapp } from "@/lib/telephone";
 
 export interface LigneBilan {
   semaine: string;
@@ -124,7 +125,7 @@ export function BilanClient({
         if ((e as Error).name === "AbortError") return;
       }
     }
-    window.open(`https://wa.me/?text=${encodeURIComponent(texteBilan)}`, "_blank");
+    window.location.href = whatsapp(`https://wa.me/?text=${encodeURIComponent(texteBilan)}`);
   }
 
   function exporter() {
