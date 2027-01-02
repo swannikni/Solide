@@ -66,16 +66,18 @@ const S = [
     <div class="ph" style="grid-column:span 2;background-image:url(${ph.quesa})"><span style="font-size:30px">Beef &amp; Cheese Quesadillas · lundi 4</span></div>
     <div class="ph" style="grid-column:span 2;background-image:url(${ph.lasagne})"><span style="font-size:30px">Italian Lasagna Soup · vendredi 8</span></div>
   </div>`),
-  // 5. Comment ça marche
-  page(5, `<h1 style="position:absolute;left:64px;top:70px;font-size:80px">1 OU 2 REPAS<br><span class="or">PAR JOUR.</span></h1>
-  <div style="position:absolute;left:64px;right:64px;top:300px;display:grid;gap:22px">
-  ${[['🗓️', 'Tu choisis tes jours', 'Même 1 seul repas pour tester. Sans engagement.'],
-     ['🔥❄️', 'Repas 1 chaud, Repas 2 froid', 'Un seul ? Prends celui qui te fait envie : les deux sont livrés ensemble.'],
-     ['🏷️', 'Pesé et étiqueté', 'Calories et macros sur chaque boîte, selon ta portion.'],
-     ['🛵', 'Livré le midi à Marrakech', 'Cuisiné le matin même. Paiement à la livraison ou par virement.']]
-    .map(([e, t, d]) => `<div style="background:#fff;border-radius:28px;padding:28px 32px;display:flex;gap:26px;align-items:center;box-shadow:0 8px 22px rgba(23,58,46,.07)">
-      <div style="font-size:52px;width:96px;text-align:center;flex-shrink:0">${e}</div>
-      <div><div style="font-weight:900;font-size:34px">${t}</div><div style="font-weight:600;font-size:25px;line-height:1.35;color:#4d5f56;margin-top:6px">${d}</div></div></div>`).join('')}
+  // 5. Comment ça marche : le bilan d'abord
+  page(5, `<h1 style="position:absolute;left:64px;top:70px;font-size:80px">D'ABORD<br><span class="or">TON BILAN.</span></h1>
+  <div style="position:absolute;left:64px;right:64px;top:300px;display:grid;gap:28px">
+  ${[['📊', 'Ton bilan nutrition', 'En 2 min : on calcule tes besoins et la portion qui colle à ton objectif.', true],
+     ['🗓️', 'Tu choisis tes jours', 'Repas 1 chaud, Repas 2 froid, ou les deux. Même 1 seul repas pour tester.'],
+     ['🏷️', 'Cuisiné à ta portion', 'Pesé et étiqueté : calories et macros sur chaque boîte.'],
+     ['🛵', 'Livré le midi à Marrakech', 'Sans engagement. Paiement à la livraison ou par virement.']]
+    .map(([e, t, d, top], k) => `<div style="background:${top ? '#173a2e' : '#fff'};color:${top ? '#fcf3e8' : '#173a2e'};border-radius:28px;padding:${top ? '46px' : '36px'} 34px;display:flex;gap:24px;align-items:center;box-shadow:0 8px 22px rgba(23,58,46,${top ? '.25' : '.07'});position:relative">
+      <div style="font-weight:900;font-size:30px;color:#c98f3b;width:34px;flex-shrink:0">${k + 1}</div>
+      <div style="font-size:56px;width:76px;text-align:center;flex-shrink:0">${e}</div>
+      <div><div style="font-weight:900;font-size:${top ? 40 : 35}px">${t}</div><div style="font-weight:600;font-size:26px;line-height:1.35;color:${top ? 'rgba(252,243,232,.85)' : '#4d5f56'};margin-top:6px">${d}</div></div>
+      ${top ? '<span style="position:absolute;top:-16px;right:28px;background:#c98f3b;color:#fff;font-weight:900;font-size:20px;letter-spacing:2px;padding:7px 16px;border-radius:20px">GRATUIT</span>' : ''}</div>`).join('')}
   </div><img class="logo" src="${LOGO}" style="right:64px;bottom:52px;width:104px">`),
   // 6. Appel à l'action
   page(6, `<div class="ph" style="position:absolute;inset:0;border-radius:0;box-shadow:none;background-image:url(${ph.fin});background-position:center 75%"></div>
