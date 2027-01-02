@@ -42,10 +42,10 @@ ${jours.map(([j, a, b]) => `<div class="jour"><b>${j}</b><div><div class="plat">
 
 const S = [
   // 1. Couverture
-  page(1, `<div class="ph" style="position:absolute;left:0;right:0;top:0;height:800px;border-radius:0;box-shadow:none;background-image:url(${ph.saumon});background-position:center 55%"></div>
-  <div style="position:absolute;left:64px;top:742px"><span class="pill or">LE MENU DE LA REPRISE · DÈS LUNDI 4 JANV.</span></div>
-  <h1 style="position:absolute;left:64px;top:850px;font-size:112px">20 PLATS.<br>2 SEMAINES.<br><span class="or">ZÉRO CUISINE.</span></h1>
-  <div style="position:absolute;right:64px;bottom:58px;font-weight:800;font-size:28px">Swipe →</div>`),
+  page(1, `<div class="ph" style="position:absolute;left:0;right:0;top:0;height:930px;border-radius:0;box-shadow:none;background-image:url(${ph.saumon});background-size:1084px auto;background-position:center -221px"></div>
+  <div style="position:absolute;left:64px;top:872px"><span class="pill or">LE MENU DE LA REPRISE · DÈS LUNDI 4 JANV.</span></div>
+  <h1 style="position:absolute;left:64px;top:968px;font-size:94px">20 PLATS.<br>2 SEMAINES.<br><span class="or">ZÉRO CUISINE.</span></h1>
+  <div style="position:absolute;right:64px;bottom:52px;font-weight:800;font-size:26px">Swipe →</div>`),
   // 2. Semaine 1
   semaine(2, 'SEMAINE 1', '4 → 8 JANVIER', [[ph.dhal, 'Coconut Dhal & Grilled Chicken'], [ph.cordon, 'Homemade Cordon Bleu'], [ph.nicoise, 'Niçoise Salad']], [
     ['LUNDI', 'Beef & Cheese Quesadillas', 'Mediterranean Salmon Bowl'],
