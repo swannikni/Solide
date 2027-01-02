@@ -6,7 +6,7 @@ const img = (f) => 'data:image/' + (f.endsWith('.webp') ? 'webp' : f.endsWith('.
 const LOGO = img('/home/user/Solide/public/logo-fiche.png');
 const ph = {
   crevettes: img(P + '02-crevettes-salsa-mangue.jpg'), nicoise: img(P + '03-salade-nicoise-thon.jpg'),
-  orzo: img(P + '11-poulet-orzo-mais-avocat.jpg'), shawarma: img(P + '15-poulet-riz-jaune-sauce-blanche.jpg'),
+  orzo: img(P + '11-poulet-orzo-mais-avocat.jpg'), fin: img(P + (process.env.FIN || '36-box-etiquettes-bowl-falafel.jpg')), shawarma: img(P + '15-poulet-riz-jaune-sauce-blanche.jpg'),
   dhal: img(P + '25-brochette-poulet-dahl-lentilles.jpg'), cordon: img(P + '28-cordon-bleu-pommes-de-terre-epinards.jpg'),
   saumon: img(P + '31-bowl-saumon-quinoa-avocat-patate-douce.jpg'),
   lasagne: img(SITE + 'plat-soupe-lasagne.webp'), quesa: img(SITE + 'plat-quesadillas.webp'),
@@ -79,7 +79,7 @@ const S = [
       <div><div style="font-weight:900;font-size:34px">${t}</div><div style="font-weight:600;font-size:25px;line-height:1.35;color:#4d5f56;margin-top:6px">${d}</div></div></div>`).join('')}
   </div><img class="logo" src="${LOGO}" style="right:64px;bottom:52px;width:104px">`),
   // 6. Appel à l'action
-  page(6, `<div class="ph" style="position:absolute;inset:0;border-radius:0;box-shadow:none;background-image:url(${ph.orzo})"></div>
+  page(6, `<div class="ph" style="position:absolute;inset:0;border-radius:0;box-shadow:none;background-image:url(${ph.fin});background-position:center 75%"></div>
   <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(252,243,232,.97) 0%,rgba(252,243,232,.93) 36%,rgba(252,243,232,0) 58%,rgba(10,20,14,0) 70%,rgba(10,20,14,.7) 100%)"></div>
   <h1 style="position:absolute;left:64px;top:90px;font-size:96px">COMMANDE<br>LA VEILLE<br><span class="or">AVANT 22 H.</span></h1>
   <div style="position:absolute;left:64px;top:420px;font-weight:700;font-size:32px;line-height:1.35">Livré le lendemain midi.<br>Dimanche 22 h pour lundi.</div>
@@ -92,9 +92,9 @@ S[5] = S[5].replace('<div class="num">6/6</div>', '');
 const OUT = path.resolve(__dirname, '..');
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1080, height: 1350 } });
-  for (let i = 0; i < S.length; i++) {
+  for (let i = (process.env.SEULE ? 5 : 0); i < S.length; i++) {
     await p.setContent(S[i], { waitUntil: 'networkidle' }); await p.evaluate(() => document.fonts.ready);
-    await p.screenshot({ path: `${OUT}/slide-${i + 1}.jpg`, type: 'jpeg', quality: 92 });
+    await p.screenshot({ path: (process.env.SORTIE || `${OUT}/slide-${i + 1}.jpg`), type: 'jpeg', quality: 92 });
   }
   await b.close();
 })();
