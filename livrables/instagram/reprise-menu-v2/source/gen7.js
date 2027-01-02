@@ -42,7 +42,7 @@ ${jours.map(([j, a, b]) => `<div class="jour"><b>${j}</b><div><div class="plat">
 
 const S = [
   // 1. Couverture
-  page(1, `<div class="ph" style="position:absolute;left:0;right:0;top:0;height:800px;border-radius:0;box-shadow:none;background-image:url(${ph.crevettes});background-position:center 60%"></div>
+  page(1, `<div class="ph" style="position:absolute;left:0;right:0;top:0;height:800px;border-radius:0;box-shadow:none;background-image:url(${ph.saumon});background-position:center 55%"></div>
   <div style="position:absolute;left:64px;top:742px"><span class="pill or">LE MENU DE LA REPRISE · DÈS LUNDI 4 JANV.</span></div>
   <h1 style="position:absolute;left:64px;top:850px;font-size:112px">20 PLATS.<br>2 SEMAINES.<br><span class="or">ZÉRO CUISINE.</span></h1>
   <div style="position:absolute;right:64px;bottom:58px;font-weight:800;font-size:28px">Swipe →</div>`),
@@ -64,8 +64,7 @@ const S = [
   page(4, `<h1 style="position:absolute;left:64px;top:70px;font-size:80px">TU COMMENCES<br><span class="or">PAR LEQUEL ?</span> 👀</h1>
   <div style="position:absolute;left:64px;right:64px;top:290px;bottom:64px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1.15fr 1fr;gap:20px">
     <div class="ph" style="grid-column:span 2;background-image:url(${ph.quesa})"><span style="font-size:30px">Beef &amp; Cheese Quesadillas · lundi 4</span></div>
-    <div class="ph" style="background-image:url(${ph.saumon})"><span>Mediterranean Salmon Bowl · lundi 4</span></div>
-    <div class="ph" style="background-image:url(${ph.lasagne})"><span>Italian Lasagna Soup · vendredi 8</span></div>
+    <div class="ph" style="grid-column:span 2;background-image:url(${ph.lasagne})"><span style="font-size:30px">Italian Lasagna Soup · vendredi 8</span></div>
   </div>`),
   // 5. Comment ça marche
   page(5, `<h1 style="position:absolute;left:64px;top:70px;font-size:80px">1 OU 2 REPAS<br><span class="or">PAR JOUR.</span></h1>
